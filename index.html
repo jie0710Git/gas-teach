@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAS 調查表實作課</title>
+<meta name="claude:search" content="給老師的 Google Apps Script 線上調查表實作課互動簡報，共 38 頁。先介紹 GAS、index.html 和 Code.gs，再一步步做出基本版研習回饋表和萬用版飲料訂購單。可用方向鍵換頁、點步驟打勾、做小測驗、試算飲料金額、跳到目錄與講者備註。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{--ink:#1B2A22;--soft:#4F5D55;--paper:#F6F4EE;--card:#FFFDF8;--line:#DCD7C9;--green:#1F7A4A;--green-d:#165C37;--night:#13231A;--mint:#BFD8CB;--amber:#E5A93B;--amber-l:#FFF1D6;--blue:#1A73E8}
+section{position:absolute;inset:0;padding:112px 128px 104px;background:var(--paper);color:var(--ink);font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;font-size:32px;line-height:1.5;display:none;flex-direction:column;gap:36px;box-sizing:border-box}
+section.dark{background:var(--night);color:var(--paper)}
+section.green{background:var(--green);color:var(--paper)}
+a{color:var(--green-d);text-decoration:underline}
+h1{font-size:96px;font-weight:900;line-height:1.15}
+h2{font-size:64px;font-weight:700;line-height:1.2}
+h3{font-size:40px;font-weight:700;line-height:1.3}
+.head{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font-size:26px;font-weight:700;color:var(--green);letter-spacing:2px}
+.dark .eyebrow{color:var(--mint)}
+.green .eyebrow{color:#DFF0E6}
+.lead{font-size:36px;color:var(--soft)}
+.dark .lead,.green .lead{color:#DCEBE2}
+.t{font-size:32px;color:var(--soft)}
+.s{font-size:26px;color:var(--soft)}
+.dark .t,.dark .s{color:var(--mint)}
+.card .t,.card .s{color:var(--soft)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.cols.l{grid-template-columns:1.15fr 0.85fr}
+.cols.r{grid-template-columns:0.85fr 1.15fr}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px}
+.cards.two{grid-template-columns:1fr 1fr}
+.cards.four{grid-template-columns:1fr 1fr 1fr 1fr;gap:24px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:36px;display:flex;flex-direction:column;gap:12px;color:var(--ink)}
+.card.hl{border:4px solid var(--green)}
+.card .tag{font-size:24px;font-weight:700;color:var(--green)}
+.card .emo{font-size:56px;line-height:1.1}
+.steps{font-size:32px;line-height:1.5;padding-left:52px;margin:0}
+.steps li{margin-bottom:18px}
+.bul{font-size:30px;line-height:1.5;padding-left:44px;margin:0}
+.bul li{margin-bottom:12px}
+.keys{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.key{font-size:30px;font-weight:700;background:var(--card);border:2px solid var(--green);color:var(--green-d);border-radius:14px;padding:8px 22px}
+.key.blue{border-color:var(--blue);color:var(--blue)}
+.arr{font-size:32px;color:var(--soft)}
+.code{background:var(--night);border-radius:20px;padding:32px 40px;display:flex;flex-direction:column;gap:2px}
+.code .ln{font-family:'JetBrains Mono','Courier New',monospace;font-size:26px;color:#E6EFE9;line-height:1.55;white-space:nowrap}
+.code .cm{font-family:'JetBrains Mono','Courier New',monospace;font-size:26px;color:#8FC2A5;line-height:1.55;white-space:nowrap}
+.code .cap{font-size:24px;color:var(--mint);font-weight:700;margin-bottom:8px}
+.tip{background:var(--amber-l);border-radius:20px;padding:26px 34px;display:flex;gap:20px;align-items:center}
+.tip x-icon{width:44px;height:44px;color:#A86A12;flex:none}
+.tip p{font-size:28px;color:#3E300D}
+.ok{background:#E3F1E8;border-radius:20px;padding:26px 34px;display:flex;gap:20px;align-items:center}
+.ok x-icon{width:44px;height:44px;color:var(--green);flex:none}
+.ok p{font-size:28px;color:#173D27}
+.badge{width:72px;height:72px;border-radius:36px;background:var(--green);color:var(--paper);font-size:36px;font-weight:900;text-align:center;line-height:72px;flex:none}
+.row{display:flex;gap:24px;align-items:center}
+.links{display:flex;gap:20px;flex-wrap:wrap}
+.go{font-size:28px;font-weight:700;background:var(--green);color:var(--paper);border-radius:40px;padding:12px 30px}
+.go a{color:var(--paper);text-decoration:none}
+.go.ghost{background:var(--card);border:2px solid var(--green);color:var(--green-d)}
+.go.ghost a{color:var(--green-d)}
+.dark .go.ghost{background:transparent;border-color:var(--mint)}
+.dark .go.ghost a{color:var(--paper)}
+.tbl{font-size:28px;width:100%;color:var(--ink)}
+.tbl .h{background:var(--green);color:var(--paper)}
+.ed{border:2px solid #C9D2E0;border-radius:20px;overflow:hidden;background:#FFFFFF;display:flex;flex-direction:column}
+.ed-top{background:#E8EEF7;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.ed-top .nm{font-size:26px;font-weight:700;color:#24324A}
+.ed-top .dp{font-size:24px;font-weight:700;background:var(--blue);color:#FFFFFF;border-radius:10px;padding:6px 20px}
+.ed-body{display:flex}
+.ed-side{width:300px;background:#F3F6FA;padding:24px;display:flex;flex-direction:column;gap:10px;border-right:2px solid #DCE3EE}
+.ed-side .t1{font-size:24px;font-weight:700;color:#24324A}
+.ed-side .f{font-size:24px;color:#24324A;padding:6px 14px}
+.ed-side .f.on{background:#D6E4FB;border-radius:10px}
+.ed-main{flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:4px}
+.ed-main .ln{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;color:#24324A;line-height:1.55;white-space:nowrap}
+.ed-main .cm{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;color:#2F7D4F;line-height:1.55;white-space:nowrap}
+.mk{font-size:24px;font-weight:900;background:var(--amber);color:#2B1D00;border-radius:20px;padding:2px 14px}
+.phone{background:var(--card);border-radius:36px;border:10px solid #22352B;width:440px;display:flex;flex-direction:column;overflow:hidden}
+.phone .top{background:var(--green);padding:28px 28px 40px;display:flex;flex-direction:column;gap:6px}
+.phone .top .ti{font-size:30px;font-weight:900;color:var(--paper)}
+.phone .top .de{font-size:24px;color:#DCEBE2}
+.phone .q{margin:16px 20px 0;background:#FFFFFF;border:2px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.phone .q .ql{font-size:24px;font-weight:700;color:var(--ink)}
+.phone .ops{display:flex;gap:8px;flex-wrap:wrap}
+.phone .op{font-size:24px;border:2px solid var(--line);border-radius:30px;padding:2px 16px;color:var(--ink)}
+.phone .op.on{background:var(--green);border-color:var(--green);color:var(--paper)}
+.phone .btn{margin:20px;font-size:26px;font-weight:700;background:var(--green);color:var(--paper);border-radius:16px;padding:12px;text-align:center}
+.big{font-size:120px;font-weight:900;line-height:1;color:var(--paper)}
+.flow{display:flex;align-items:stretch;gap:0}
+.flow .card{flex:1}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.rise{animation:rise .5s ease both;animation-delay:calc(var(--i,0) * 120ms)}
+
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:#0B1711;overflow:hidden;font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif}
+#viewport{position:fixed;left:0;right:0;top:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden}
+section.on{display:flex;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0}}
+section aside{display:none}
+ol,ul{margin:0}
+table{border-collapse:collapse}
+th,td{text-align:left;padding:.4em .65em;border-bottom:2px solid var(--line)}
+.tbl{background:var(--card);border-radius:16px;overflow:hidden}
+.tbl .h th{border-bottom:none}
+.ico{font-size:38px;line-height:1;flex:none}
+.farr{font-size:60px;font-weight:900;color:var(--green);align-self:center;width:84px;text-align:center;flex:none}
+.flow{align-items:stretch}
+a.card{text-decoration:none;color:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:0 14px 30px rgba(19,35,26,.14)}
+.go-in{font-size:24px;font-weight:700;color:var(--green);margin-top:auto}
+.go{transition:transform .15s,filter .15s}.go:hover{transform:translateY(-2px);filter:brightness(1.08)}
+a.jump{font-size:22px;font-weight:700;color:var(--green-d);background:#E3F1E8;border-radius:20px;padding:2px 14px;text-decoration:none;white-space:nowrap}
+a.jump:hover{background:var(--green);color:var(--paper)}
+/* tick-off steps */
+section[data-steps] .steps li,.chk li{cursor:pointer;border-radius:10px;transition:background .15s,color .15s}
+section[data-steps] .steps li:hover,.chk li:hover{background:rgba(31,122,74,.08)}
+.steps li.done,.chk li.done{color:var(--green-d)}
+.steps li.done::after,.chk li.done::after{content:"  ✓ 完成";font-size:24px;font-weight:900;color:var(--green)}
+.dark .steps li.done{color:var(--mint)}
+section[data-steps] .head::after{content:"點每一步可以打勾，跟著做完一步勾一步";font-size:22px;color:var(--soft);font-weight:400}
+.dark[data-steps] .head::after{color:var(--mint)}
+/* quiz */
+.quiz{display:flex;flex-direction:column;gap:34px}
+.qz{display:flex;flex-direction:column;gap:14px}
+.qq{font-size:36px;font-weight:700}
+.qa{display:flex;gap:18px;flex-wrap:wrap}
+.qa button{font:inherit;font-size:30px;font-weight:700;padding:12px 30px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .12s,border-color .12s}
+.qa button:hover{transform:translateY(-2px);border-color:var(--green)}
+.qa button.right{background:var(--green);border-color:var(--green);color:var(--paper)}
+.qa button.wrong{background:#FBE7E1;border-color:#C4553B;color:#8A2E1C}
+.qe{font-size:28px;color:var(--green-d);font-weight:700}
+.qe.no{color:#8A2E1C}
+/* live phone */
+.phone[data-live] .op{cursor:pointer}
+.phone[data-live] .btn{cursor:pointer}
+.phone .done-msg{margin:28px 20px;font-size:28px;font-weight:900;color:var(--green);text-align:center}
+/* hotspots */
+button.mk{font-family:inherit;border:0;cursor:pointer;line-height:1.4}
+.hsrow{border-radius:14px;padding:4px 10px;transition:background .2s}
+.hsrow.hl{background:#FFE9B8}
+button.mk.hl{box-shadow:0 0 0 4px #13231A}
+/* price calculator */
+.calc{background:var(--card);border:3px dashed var(--green);border-radius:22px;padding:18px 26px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.calc .ct{font-size:26px;font-weight:900;color:var(--green)}
+.calc .ops{display:flex;gap:10px;flex-wrap:wrap}
+.calc button{font:inherit;font-size:24px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:30px;padding:6px 18px;cursor:pointer}
+.calc button.on{background:var(--green);border-color:var(--green);color:var(--paper)}
+.calc .stp{display:flex;align-items:center;gap:10px;font-size:26px}
+.calc .stp button{width:48px;height:48px;padding:0;border-radius:12px}
+.calc .stp b{min-width:32px;text-align:center;font-size:30px}
+.calc .sum{margin-left:auto;font-size:28px;font-weight:700}
+.calc .sum b{font-size:40px;color:var(--green-d)}
+.copybtn{font:inherit;font-size:24px;font-weight:700;background:var(--green);color:var(--paper);border:0;border-radius:20px;padding:6px 22px;cursor:pointer}
+/* chrome */
+#bar{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom,0px));padding:0 16px env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:8px;background:#0B1711;border-top:1px solid #1E3A2C;font-size:14px;z-index:5;color:#F6F4EE}
+#bar button{font:inherit;font-size:14px;color:#F6F4EE;background:#16301F;border:1px solid #2A4A39;border-radius:8px;height:36px;padding:0 12px;cursor:pointer;white-space:nowrap}
+#bar button:hover{background:#21452F}
+#bar button[aria-pressed="true"]{background:#E5A93B;color:#13231A;border-color:#E5A93B}
+#count{font-variant-numeric:tabular-nums;color:#BFD8CB;min-width:64px;text-align:center}
+#secname{color:#BFD8CB;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+#prog{position:fixed;left:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));height:3px;background:#E5A93B;transition:width .25s;z-index:6}
+@media (max-width:640px){#secname{display:none}#bar .wide{display:none}#bar{justify-content:space-between}}
+#notes{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:900px;margin:0 auto;background:rgba(11,23,17,.96);border:1px solid #2E5743;border-radius:14px;padding:16px 20px;font-size:17px;line-height:1.7;color:#F6F4EE;z-index:7;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#notes b{color:#E5A93B;font-size:13px;letter-spacing:.08em;display:block;margin-bottom:4px}
+#menu{position:fixed;inset:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));background:rgba(8,18,13,.97);z-index:8;overflow:auto;padding:32px 16px}
+#menu .in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
+#menu h4{font-size:19px;color:#E5A93B;margin:0 0 10px}
+#menu ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px}
+#menu a{display:flex;gap:10px;color:#F6F4EE;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:15px}
+#menu a:hover,#menu a.cur{background:#1E3A2C}
+#menu a span{color:#BFD8CB;font-variant-numeric:tabular-nums;min-width:22px}
+#menu .top{max-width:1100px;margin:0 auto 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#menu .top p{font-size:15px;color:#BFD8CB}
+#menu .top .res{display:flex;flex-wrap:wrap;gap:10px}
+#menu .top .res a{background:#16301F;border:1px solid #2A4A39;font-size:14px}
+#toast{position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#E5A93B;color:#13231A;font-weight:700;padding:10px 20px;border-radius:10px;z-index:9;font-size:15px}
+a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){section.on,.rise{animation:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section id="cover" data-sec="開場" class="dark" lang="zh-Hant" style="justify-content:center">
+<div class="cols l" style="align-items:center">
+<div class="head" style="gap:28px">
+<p class="eyebrow">教師增能研習・實作課</p>
+<h1>從零開始<br>做一份線上調查表</h1>
+<p class="lead">先認識 Google Apps Script，再跟著步驟完成兩個實例：基本版研習回饋表、萬用版飲料訂購單。全部免費，不用會寫程式。</p>
+<p class="s">講師：王朝杰　｜　12 月 23 日</p>
+</div>
+<div class="row" style="justify-content:center">
+<div data-live="1" class="phone rise" style="--i:2">
+<div class="top"><p class="ti">🌿 研習回饋單</p><p class="de">感謝老師參加本次研習！</p></div>
+<div class="q"><p class="ql">整體滿意度 *</p><div class="ops"><p class="op">3</p><p class="op">4</p><p class="op on">5</p></div></div>
+<div class="q"><p class="ql">最有收穫的部分 *</p><p class="op" style="border-radius:12px;color:#7A857F">實作練習，終於自己做出來了</p></div>
+<p class="btn">送出</p>
+</div>
+</div>
+</div>
+<aside>開場。今天的目標很單純：每位老師離開教室時，手上都有一份自己做的線上調查表，資料會自動存進自己的 Google 試算表。前半段先花一點時間認識 GAS 是什麼、程式放在哪裡，後半段跟著步驟做兩個實例。右邊這個就是第一個實例做完的樣子。請先填上講師姓名和日期。</aside>
+</section>
+
+
+<section id="agenda" data-sec="開場" lang="zh-Hant">
+<div class="head"><p class="eyebrow">今天的流程</p><h2>三段課程，做出兩份調查表</h2></div>
+<div class="cards">
+<a class="card rise jumpcard" style="--i:0" href="#gas-what"><p class="tag">第一段・約 25 分鐘</p><h3>認識 GAS</h3><p class="t">GAS 是什麼？Code.gs 和 index.html 各負責什麼？程式要寫在哪裡、怎麼變成網址？</p><p class="go-in">前往 →</p></a>
+<a class="card rise jumpcard" style="--i:1" href="#b-intro"><p class="tag">第二段・約 35 分鐘</p><h3>實作一：基本版</h3><p class="t">跟著 8 個步驟，做出「研習回饋表」。程式由教學網頁自動產生，複製貼上就好。</p><p class="go-in">前往 →</p></a>
+<a class="card hl rise jumpcard" style="--i:2" href="#g-intro"><p class="tag">第三段・約 40 分鐘</p><h3>實作二：萬用版</h3><p class="t">建一次就能一直用。做出「飲料訂購單」，在後台改題目、看統計、加動畫。</p><p class="go-in">前往 →</p></a>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>請準備：可登入的 Google 帳號（學校帳號或個人帳號都可以）、Chrome 瀏覽器。手機不方便操作，請用電腦。</p></div>
+<aside>說明今天三段的時間分配。第一段不動手，只要理解幾個名詞；第二段是人人都能完成的基本版；第三段是推薦大家帶回去用的萬用版。提醒大家先登入 Google，帳號沒登入的請現在處理。</aside>
+</section>
+
+
+<section id="gas-what" data-sec="認識 GAS" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>GAS 是什麼？</h2></div>
+<div class="cols l" style="align-items:center">
+<div style="display:flex;flex-direction:column;gap:28px">
+<p style="font-size:40px;line-height:1.45"><b>GAS</b> 是 <b>Google Apps Script</b> 的簡稱：Google 內建的「小程式工具」，可以讓試算表、表單、Gmail 自動做事。</p>
+<ul class="bul">
+<li>免費，用 Google 帳號就能用</li>
+<li>程式放在 Google 雲端，不用安裝任何軟體</li>
+<li>可以做成一個網址，讓別人用手機填寫</li>
+<li>填寫的資料，自動存進你的 Google 試算表</li>
+</ul>
+</div>
+<div class="card" style="gap:20px;align-items:center;text-align:center">
+<p style="font-size:30px;font-weight:700">和 Google 表單比一比</p>
+<table class="tbl">
+<tr class="h"><th style="width:34%"></th><th>Google 表單</th><th>GAS 調查表</th></tr>
+<tr><td><b>外觀</b></td><td>固定樣式</td><td>顏色、動畫自己決定</td></tr>
+<tr><td><b>算金額</b></td><td>不行</td><td>自動加總</td></tr>
+<tr><td><b>即時統計</b></td><td>要另外看</td><td>填寫頁就看得到</td></tr>
+<tr><td><b>費用</b></td><td>免費</td><td>免費</td></tr>
+</table>
+</div>
+</div>
+<aside>用一句話介紹：GAS 就是 Google 給我們的小程式工具，寫好的程式住在 Google 的雲端。和 Google 表單最大的差別是：表單只能用它的樣子，GAS 可以自己決定畫面、自動算錢、即時顯示統計。今天大家不用學寫程式，程式會幫大家準備好，我們只要知道東西放哪裡。</aside>
+</section>
+
+
+<section id="gas-parts" data-sec="認識 GAS" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>一份調查表，由三個部分組成</h2></div>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="emo">📊</p><h3>Google 試算表</h3><p class="tag">像「倉庫」</p><p class="t">存放所有人填寫的資料。一列是一個人，一欄是一題。</p></div>
+<div class="card rise" style="--i:1"><p class="emo">⚙️</p><h3>Code.gs</h3><p class="tag">像「後台工作人員」</p><p class="t">在 Google 雲端執行的程式。負責開門（顯示網頁）、收資料、檢查、寫進試算表。</p></div>
+<div class="card rise" style="--i:2"><p class="emo">🖥️</p><h3>index.html</h3><p class="tag">像「櫃台和表單」</p><p class="t">大家打開網址看到的畫面：題目、選項、按鈕，都在這個檔案裡。</p></div>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>記住這句話：<b>畫面在 index.html，處理在 Code.gs，資料在試算表。</b>改哪裡、出問題找哪裡，都靠這句。</p></div>
+<aside>這頁是整堂課最重要的觀念。用餐廳比喻：試算表是倉庫，Code.gs 是廚房裡的工作人員，index.html 是客人看到的菜單和櫃台。客人只看得到 index.html，看不到 Code.gs，也碰不到試算表，所以資料是安全的。</aside>
+</section>
+
+
+<section id="gas-flow" data-sec="認識 GAS" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>按下「送出」之後，資料怎麼跑？</h2></div>
+<div class="flow">
+<div class="card rise" style="--i:0;align-items:center;text-align:center"><p class="emo">📱</p><h3>填寫的人</h3><p class="s">用手機或電腦打開網址</p></div>
+<span class="farr" aria-hidden="true">→</span>
+<div class="card rise" style="--i:1;align-items:center;text-align:center"><p class="emo">🖥️</p><h3>index.html</h3><p class="s">顯示題目，按送出時把答案交出去</p></div>
+<span class="farr" aria-hidden="true">→</span>
+<div class="card rise" style="--i:2;align-items:center;text-align:center"><p class="emo">⚙️</p><h3>Code.gs</h3><p class="s">檢查必填，整理成一列</p></div>
+<span class="farr" aria-hidden="true">→</span>
+<div class="card rise" style="--i:3;align-items:center;text-align:center"><p class="emo">📊</p><h3>試算表</h3><p class="s">新增一列資料</p></div>
+</div>
+<div class="cards two">
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>index.html 和 Code.gs 之間，靠一行 <b>google.script.run</b> 傳話，這是 GAS 內建的，不用另外設定。</p></div>
+<div class="ok"><span class="ico" aria-hidden="true">🔒</span><p>填寫的人只碰得到畫面，看不到試算表，也改不到別人的資料。</p></div>
+</div>
+<aside>帶大家從左到右走一次：老師打開網址，看到 index.html 的畫面；按送出，畫面把答案交給 Code.gs；Code.gs 檢查有沒有漏填，再寫進試算表的「回覆」工作表。google.script.run 就像櫃台和廚房之間的傳菜口。</aside>
+</section>
+
+
+<section id="gas-code" data-sec="認識 GAS" lang="zh-Hant" style="gap:28px">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>Code.gs：在雲端工作的程式</h2></div>
+<div class="cols r">
+<div style="display:flex;flex-direction:column;gap:24px">
+<p class="t">副檔名 <b>.gs</b> 代表「Google Script」，寫法和 JavaScript 一樣。今天用到的程式，主要有兩個<b>函式</b>（function，就是一段有名字的工作）：</p>
+<div class="card" style="padding:20px 28px;gap:6px"><p style="font-size:30px;font-weight:700">doGet</p><p class="s">有人打開網址時執行：把 index.html 送出去給他看。</p></div>
+<div class="card" style="padding:20px 28px;gap:6px"><p style="font-size:30px;font-weight:700">submitForm</p><p class="s">有人按送出時執行：檢查答案，寫進試算表。</p></div>
+</div>
+<div class="code">
+<p class="cap">Code.gs 長這樣（節錄，不用背）</p>
+<p class="cm">// 有人打開網址：顯示 index 這個畫面</p>
+<p class="ln">function doGet() {</p>
+<p class="ln">&#160;&#160;return HtmlService</p>
+<p class="ln">&#160;&#160;&#160;&#160;.createHtmlOutputFromFile('index');</p>
+<p class="ln">}</p>
+<p class="cm">// 有人按送出：把答案寫進試算表</p>
+<p class="ln">function submitForm(answers) {</p>
+<p class="ln">&#160;&#160;const sheet = getSheet_();</p>
+<p class="ln">&#160;&#160;sheet.appendRow([new Date(), ...]);</p>
+<p class="ln">}</p>
+</div>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p><b>'index'</b> 指的就是等一下要新增的 index.html。所以 HTML 檔名一定要叫 <b>index</b>，大小寫都要一樣。</p></div>
+<aside>不用看懂每一行，只要知道兩件事：第一，Code.gs 裡有「開門」和「收資料」兩段工作；第二，doGet 裡寫著 'index'，所以等一下新增的 HTML 檔一定要取名 index，名字對不上就會出現找不到檔案的錯誤。綠色的字是註解，給人看的說明，程式不會執行。</aside>
+</section>
+
+
+<section id="gas-html" data-sec="認識 GAS" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>index.html：大家看到的網頁畫面</h2></div>
+<div class="cols">
+<div class="code">
+<p class="cap">index.html 裡分成三段</p>
+<p class="cm">&lt;!-- ① HTML：有哪些東西 --&gt;</p>
+<p class="ln">&lt;h1&gt;研習回饋單&lt;/h1&gt;</p>
+<p class="ln">&lt;button&gt;送出&lt;/button&gt;</p>
+<p class="ln">&#160;</p>
+<p class="cm">/* ② CSS：長什麼樣子 */</p>
+<p class="ln">button { background: green; }</p>
+<p class="ln">&#160;</p>
+<p class="cm">// ③ JavaScript：按了會怎樣</p>
+<p class="ln">google.script.run</p>
+<p class="ln">&#160;&#160;.submitForm(answers);</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="row"><p class="badge">①</p><p><b>HTML</b>：標題、題目、按鈕，像房子的「結構」。</p></div>
+<div class="row"><p class="badge">②</p><p><b>CSS</b>：顏色、字型、圓角，像房子的「裝潢」。</p></div>
+<div class="row"><p class="badge">③</p><p><b>JavaScript</b>：按下送出後要做什麼，像房子的「水電」。</p></div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>③ 最後一行呼叫 Code.gs 的 <b>submitForm</b>，資料就送到雲端了。</p></div>
+</div>
+</div>
+<aside>HTML 是網頁共通的語言，任何網頁都是這三段組成。結構、裝潢、水電這個比喻很好記。今天我們不用自己寫，教學網頁會依照大家選的題目和外觀，自動產生完整的 index.html。以後想改顏色，就是改第二段 CSS；想改題目，就是改第一段。</aside>
+</section>
+
+
+<section id="gas-where" data-sec="認識 GAS" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>程式要寫在哪裡？</h2></div>
+<div class="keys"><p class="key">打開試算表</p><p class="arr">→</p><p class="key">上方選單「擴充功能」</p><p class="arr">→</p><p class="key">Apps Script</p><p class="arr">→</p><p class="t">開啟程式編輯器</p></div>
+<div class="cols l" style="align-items:center">
+<div class="ed">
+<div class="ed-top"><p class="nm">無標題的專案　<button type="button" class="mk hs" data-hs="1">①</button></p><p class="dp">部署 ▾　<button type="button" class="mk hs" data-hs="4">④</button></p></div>
+<div class="ed-body">
+<div class="ed-side"><p class="t1">檔案　＋　<button type="button" class="mk hs" data-hs="2">②</button></p><p class="f on">程式碼.gs</p><p class="f">index.html</p></div>
+<div class="ed-main"><p class="cm">// ③ 程式貼在這裡</p><p class="ln">function myFunction() {</p><p class="ln">&#160;</p><p class="ln">}</p></div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:18px">
+<div class="row hsrow" data-hs="1"><button type="button" class="mk hs" data-hs="1">①</button><p style="font-size:28px">專案名稱，點一下可改名</p></div>
+<div class="row hsrow" data-hs="2"><button type="button" class="mk hs" data-hs="2">②</button><p style="font-size:28px">檔案列表，按「＋」新增檔案</p></div>
+<div class="row hsrow" data-hs="3"><button type="button" class="mk hs" data-hs="3">③</button><p style="font-size:28px">編輯區，程式貼在這裡</p></div>
+<div class="row hsrow" data-hs="4"><button type="button" class="mk hs" data-hs="4">④</button><p style="font-size:28px">部署，把程式變成網址</p></div>
+</div>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>預設的檔案叫「程式碼.gs」，就是我們說的 Code.gs，<b>名字不用改</b>，把裡面的內容換掉就好。</p></div>
+<aside>這是今天最常出現的畫面。從試算表進入 Apps Script，這個程式就會綁在這份試算表上，資料自動寫進它。帶大家認識四個位置：專案名稱、檔案列表的加號、中間的編輯區、右上角藍色的部署按鈕。中文介面的預設檔名是「程式碼.gs」，不需要改名。</aside>
+</section>
+
+
+<section id="gas-newfile" data-sec="認識 GAS" lang="zh-Hant" style="gap:26px">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>新增 index.html：三個動作</h2></div>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="badge">1</p><h3>按「檔案」旁的 ＋</h3><p class="t">出現選單，選 <b>HTML</b>。</p></div>
+<div class="card rise" style="--i:1"><p class="badge">2</p><h3>輸入名稱 index</h3><p class="t">只打 <b>index</b>，不用打 .html，系統會自動加上。</p></div>
+<div class="card rise" style="--i:2"><p class="badge">3</p><h3>清空再貼上</h3><p class="t">按 Ctrl＋A 全選、Delete 刪掉預設內容，貼上程式，按 Ctrl＋S 儲存。</p></div>
+</div>
+<div class="cards two">
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>正確：檔案列表出現 <b>index.html</b></p></div>
+<div class="tip"><span class="ico" aria-hidden="true">⚠️</span><p>常見錯誤：打成 index.html 變成 <b>index.html.html</b>；或打成 Index（大寫）</p></div>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>每次貼完程式都要按 <b>Ctrl＋S</b>（Mac 是 ⌘＋S）。檔名旁邊的小圓點消失，就代表存好了。</p></div>
+<aside>這三個動作等一下會實際做，現在先看一次。最常見的兩個錯：多打了 .html、或第一個字母大寫，都會讓 Code.gs 找不到畫面。另一個常見問題是忘了存檔，請大家養成貼完就按 Ctrl+S 的習慣。</aside>
+</section>
+
+
+<section data-steps="1" id="gas-deploy" data-sec="認識 GAS" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>部署：把程式變成一個網址</h2></div>
+<div class="cols">
+<div style="display:flex;flex-direction:column;gap:22px">
+<p class="t">程式寫好只是放在編輯器裡。<b>部署</b>就是「開店營業」，Google 會給你一個網址，任何人打開都看得到。</p>
+<div class="keys"><p class="key blue">部署</p><p class="arr">→</p><p class="key blue">新增部署作業</p><p class="arr">→</p><p class="key blue">⚙ 網頁應用程式</p></div>
+<div class="card" style="padding:28px;gap:10px">
+<p style="font-size:28px">執行身分：<b>我</b></p>
+<p style="font-size:28px">誰可以存取：<b>所有人</b></p>
+<p class="s">這兩個一定要這樣選，別人才能打開，資料才會寫進你的試算表。</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<h3>第一次部署要「授權」</h3>
+<ol class="steps">
+<li>按「授予存取權」，選自己的帳號</li>
+<li>出現「Google 尚未驗證這個應用程式」</li>
+<li>按左下「進階」→「前往（不安全）」</li>
+<li>按「允許」</li>
+</ol>
+<div class="ok"><span class="ico" aria-hidden="true">🔒</span><p>這是你自己寫的程式，才會說「未驗證」，可以放心允許。</p></div>
+</div>
+</div>
+<aside>部署是很多老師卡住的地方，請慢慢講。兩個設定要對：執行身分選我，誰可以存取選所有人。第一次部署會跳出授權，畫面看起來很嚇人，寫著不安全，那是因為這個程式沒有送給 Google 審查，但程式是我們自己的，可以安心允許。部署完成後會看到一串網址，這就是調查表的網址。</aside>
+</section>
+
+
+<section id="gas-update" data-sec="認識 GAS" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>改了程式，網頁卻沒變？要「更新版本」</h2></div>
+<div class="cols">
+<div class="card" style="gap:18px">
+<p class="tag">為什麼</p>
+<p style="font-size:32px">部署像是「拍一張照片」給大家看。改了程式之後，大家看到的還是舊照片，要重新拍一張。</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="keys"><p class="key blue">部署</p><p class="arr">→</p><p class="key blue">管理部署作業</p></div>
+<div class="keys"><p class="arr">→</p><p class="key blue">右上角鉛筆 ✎</p><p class="arr">→</p><p class="key blue">版本：新版本</p><p class="arr">→</p><p class="key blue">部署</p></div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>這樣做，<b>網址不會變</b>，已經發出去的連結繼續有效。</p></div>
+</div>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">⚠️</span><p>不要按「新增部署作業」來更新，那會產生一個<b>新網址</b>，之前發給同事的連結就看不到新內容。</p></div>
+<aside>這是第二常見的問題。大家改完程式重新整理網頁，發現沒變，就以為壞了。其實是要去管理部署作業，按鉛筆，版本選新版本。記得不要用新增部署作業，那樣網址會變。</aside>
+</section>
+
+
+<section id="gas-words" data-sec="認識 GAS" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一段・認識 GAS</p><h2>名詞小抄：今天會一直出現</h2></div>
+<table class="tbl" style="font-size:30px">
+<tr class="h"><th style="width:26%">名詞</th><th style="width:40%">意思</th><th>在哪裡</th></tr>
+<tr><td><b>試算表</b></td><td>存放填寫資料的地方</td><td>Google 雲端硬碟</td></tr>
+<tr><td><b>Apps Script</b></td><td>寫程式的編輯器</td><td>試算表 → 擴充功能</td></tr>
+<tr><td><b>Code.gs</b></td><td>在雲端處理資料的程式</td><td>編輯器左側「程式碼.gs」</td></tr>
+<tr><td><b>index.html</b></td><td>填寫的人看到的畫面</td><td>編輯器左側，用 ＋ 新增</td></tr>
+<tr><td><b>部署</b></td><td>把程式變成網址</td><td>編輯器右上角藍色按鈕</td></tr>
+<tr><td><b>授權</b></td><td>允許程式寫入你的試算表</td><td>第一次部署時跳出</td></tr>
+<tr><td><b>網頁應用程式網址</b></td><td>發給大家填寫的連結</td><td>部署完成的畫面</td></tr>
+</table>
+<aside>這頁可以讓大家拍照。接下來實作時講到這些名詞，大家就知道是哪裡。第一段到這裡結束，有問題可以先問，接著開始動手做。</aside>
+</section>
+
+
+<section id="gas-quiz" data-sec="認識 GAS" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一段・小測驗</p><h2>考考你：這三題答得出來嗎？</h2></div>
+<div class="quiz">
+<div class="qz" data-ans="1"><p class="qq">1. 題目、選項、送出按鈕，寫在哪個檔案？</p><div class="qa"><button type="button">Code.gs</button><button type="button">index.html</button><button type="button">試算表</button></div><p class="qe" hidden>畫面都在 index.html。Code.gs 負責處理資料，試算表負責存資料。</p></div>
+<div class="qz" data-ans="1"><p class="qq">2. 改了程式，網頁卻沒變，要按哪裡？</p><div class="qa"><button type="button">新增部署作業</button><button type="button">管理部署作業 → 新版本</button><button type="button">重新整理試算表</button></div><p class="qe" hidden>用「管理部署作業」選新版本，網址不變；「新增部署作業」會產生新網址。</p></div>
+<div class="qz" data-ans="2"><p class="qq">3. 新增 HTML 檔時，名稱要打什麼？</p><div class="qa"><button type="button">index.html</button><button type="button">Index</button><button type="button">index</button></div><p class="qe" hidden>只打 index，系統會自動加上 .html；大小寫要完全一樣。</p></div>
+</div>
+<aside>互動小測驗：請老師們舉手或喊答案，再點選答案揭曉。三題分別對應畫面在哪、怎麼更新、檔名怎麼取，是今天最容易出錯的三件事。</aside>
+</section>
+
+<section id="b-intro" data-sec="實作一・基本版" class="green" lang="zh-Hant" style="justify-content:center">
+<p class="eyebrow">第二段・實作一</p>
+<h1>基本版：研習回饋表</h1>
+<p class="lead">8 個步驟，35 分鐘。程式由教學網頁自動產生，<br>大家只要「選、複製、貼上、部署」。</p>
+<div class="links"><p class="go ghost"><a href='tutorial.html#s1' rel='noopener' target='_blank'>打開教學網頁・設計工具 ↗</a></p></div>
+<aside>請大家現在打開教學網頁，連結也可以用 QR code 或群組發送。接下來每一步我做一次，大家跟著做一次，做完舉手，等大家都到了再進下一步。</aside>
+</section>
+
+
+<section id="b-goal" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・實例範本</p><h2>我們要做出來的：研習回饋單</h2></div>
+<div class="cols l" style="align-items:start">
+<div style="display:flex;flex-direction:column;gap:20px">
+<table class="tbl">
+<tr class="h"><th style="width:44%">題目</th><th style="width:34%">題型</th><th>必填</th></tr>
+<tr><td>姓名</td><td>簡答</td><td>是</td></tr>
+<tr><td>任教年級</td><td>下拉選單</td><td>是</td></tr>
+<tr><td>整體滿意度</td><td>1–5 分</td><td>是</td></tr>
+<tr><td>最有收穫的部分</td><td>段落</td><td>是</td></tr>
+<tr><td>未來想參加的主題</td><td>複選</td><td>否</td></tr>
+<tr><td>其他建議</td><td>段落</td><td>否</td></tr>
+</table>
+<p class="s">從教學網頁的「研習回饋」範例開始，只要改兩個地方：「服務學校」改成「任教年級」，再換掉主題選項。</p>
+</div>
+<div class="row" style="justify-content:center">
+<div data-live="1" class="phone">
+<div class="top"><p class="ti">🌿 GAS 實作研習回饋單</p><p class="de">感謝老師今天的參與！</p></div>
+<div class="q"><p class="ql">任教年級 *</p><p class="op" style="border-radius:12px">中年級 ▾</p></div>
+<div class="q"><p class="ql">整體滿意度 *</p><div class="ops"><p class="op">1</p><p class="op">2</p><p class="op">3</p><p class="op">4</p><p class="op on">5</p></div></div>
+<p class="btn">送出</p>
+</div>
+</div>
+</div>
+<aside>先讓大家看終點。左邊是題目清單，右邊是手機上看到的樣子。為了讓每個人做出來都一樣、方便互相檢查，請大家先照這個範本做，回家再改成自己要的題目。</aside>
+</section>
+
+
+<section data-steps="1" id="b1" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・步驟 1／8</p><h2>打開設計工具，選「研習回饋」範例</h2></div>
+<div class="cols l">
+<ol class="steps">
+<li>打開教學網頁，捲到 <b>① 設計題目和外觀</b></li>
+<li>在「從範例開始」按 <b>研習回饋</b></li>
+<li>標題改成：<b>GAS 實作研習回饋單</b></li>
+<li>說明改成：<b>感謝老師今天的參與，請花 2 分鐘填寫。</b></li>
+</ol>
+<div class="card hl" style="gap:16px">
+<p class="tag">這一步完成的樣子</p>
+<p style="font-size:30px">右邊「預覽」的標題，已經變成</p>
+<p style="font-size:34px;font-weight:900;color:var(--green-d)">🌿 GAS 實作研習回饋單</p>
+<p class="s">設定會記在這台電腦，關掉網頁再打開也還在。</p>
+</div>
+</div>
+<div class="links"><p class="go"><a href='tutorial.html#s1' rel='noopener' target='_blank'>打開設計工具 ↗</a></p></div>
+<aside>帶大家打開教學網頁第一步。按研習回饋範例後，題目會自動填好。請大家改標題和說明，確認右邊預覽有跟著變。如果有人按到別的範例，再按一次研習回饋就會換回來。</aside>
+</section>
+
+
+<section id="b2" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・步驟 2／8</p><h2>修改題目：照著範本改兩題</h2></div>
+<div class="cards two">
+<div class="card" style="gap:14px">
+<p class="tag">改法 A・第 2 題</p>
+<p style="font-size:30px">「服務學校」→ 題目改成 <b>任教年級</b></p>
+<p style="font-size:30px">題型選 <b>下拉選單</b>，選項填：</p>
+<p class="key" style="align-self:flex-start">低年級、中年級、高年級、行政</p>
+</div>
+<div class="card" style="gap:14px">
+<p class="tag">改法 B・第 5 題</p>
+<p style="font-size:30px">「未來想參加的主題」選項換成：</p>
+<p class="key" style="align-self:flex-start">GAS 進階、AI 備課、班級經營、數位評量</p>
+<p class="s">題型維持「複選」，不用勾必填。</p>
+</div>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>選項之間用<b>頓號「、」</b>隔開。只有單選、複選、下拉選單需要選項。想多一題，按最下面的 <b>＋ 新增題目</b>。</p></div>
+<aside>這一步讓大家練習改題目的三個要素：題目文字、題型、選項。頓號是最常打錯的地方，有人會打成空白或逗號，逗號其實也可以，但統一用頓號最不會出錯。改完看右邊預覽，下拉選單點下去要看到四個選項。</aside>
+</section>
+
+
+<section id="b3" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・步驟 3／8</p><h2>選外觀，在預覽裡試填一次</h2></div>
+<div class="cols">
+<div style="display:flex;flex-direction:column;gap:20px">
+<p class="t">在「外觀」區，點一點就換好。範本建議：</p>
+<table class="tbl">
+<tr class="h"><th style="width:40%">設定</th><th>範本選擇</th></tr>
+<tr><td>主題顏色</td><td>第一個綠色（也可按「自訂」）</td></tr>
+<tr><td>背景</td><td>米白</td></tr>
+<tr><td>字型</td><td>圓體</td></tr>
+<tr><td>頁首</td><td>色塊</td></tr>
+<tr><td>送出後的感謝文字</td><td>謝謝您的回饋！</td></tr>
+</table>
+</div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="card" style="gap:14px"><p class="tag">試填檢查</p>
+<ul class="bul">
+<li>下拉選單看得到 4 個年級</li>
+<li>漏填必填題按送出，會出現紅字提醒</li>
+<li>填完送出，看到感謝文字</li>
+</ul></div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>預覽裡的送出不會真的送資料，可以放心多試幾次。</p></div>
+</div>
+</div>
+<aside>外觀可以讓大家自由發揮，但建議第一次先照範本，等一下比較好互相檢查。重點是預覽可以試填：請大家故意漏填一題按送出，看到紅字提醒，再填完送出看到感謝文字，就代表題目設定都對了。</aside>
+</section>
+
+
+<section id="b4" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・步驟 4／8</p><h2>建立試算表，打開 Apps Script</h2></div>
+<div class="cols">
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="row"><p class="badge">1</p><p>開一個新試算表（網址列打 <b>sheets.new</b> 最快）</p></div>
+<div class="row"><p class="badge">2</p><p>左上角檔名改成：<b>研習回饋表</b></p></div>
+<div class="row"><p class="badge">3</p><p>選單 <b>擴充功能 → Apps Script</b>，會開新分頁</p></div>
+<div class="row"><p class="badge">4</p><p>左上角專案名稱改成：<b>研習回饋表</b></p></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="keys"><p class="key">擴充功能</p><p class="arr">→</p><p class="key">Apps Script</p></div>
+<div class="tip"><span class="ico" aria-hidden="true">⚠️</span><p>一定要<b>從試算表</b>打開 Apps Script。直接到 script.google.com 新增的專案，不知道要把資料寫到哪份試算表。</p></div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>完成：看到編輯器，左邊有「程式碼.gs」。</p></div>
+</div>
+</div>
+<div class="links"><p class="go"><a target="_blank" rel="noopener" href="https://sheets.new">開新試算表（sheets.new）↗</a></p></div>
+<aside>這一步大家切到 Google 雲端。試算表名稱和專案名稱取一樣的，以後比較好找。強調一定要從試算表的擴充功能進去，這樣程式和試算表才會綁在一起。</aside>
+</section>
+
+
+<section data-steps="1" id="b5" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・步驟 5／8</p><h2>貼上第一份程式：Code.gs</h2></div>
+<div class="cols l" style="align-items:center">
+<ol class="steps">
+<li>回教學網頁 <b>③ 貼上兩份程式</b>，按 <b>複製 Code.gs</b></li>
+<li>切到 Apps Script，點左邊 <b>程式碼.gs</b></li>
+<li>在編輯區按 <b>Ctrl＋A</b> 全選（預設的 myFunction 也要蓋掉）</li>
+<li>按 <b>Ctrl＋V</b> 貼上</li>
+<li>按 <b>Ctrl＋S</b> 儲存</li>
+</ol>
+<div class="ed">
+<div class="ed-top"><p class="nm">研習回饋表</p><p class="dp">部署 ▾</p></div>
+<div class="ed-body">
+<div class="ed-side"><p class="t1">檔案　＋</p><p class="f on">程式碼.gs</p></div>
+<div class="ed-main"><p class="cm">// ===== 這份程式由教學網頁自動產生…</p><p class="ln">var TITLE = "🌿 GAS 實作研習…";</p><p class="ln">var SHEET_NAME = '回覆';</p><p class="ln">var QUESTIONS = [ … ];</p><p class="ln">function doGet() { … }</p></div>
+</div>
+</div>
+</div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>完成：開頭幾行看得到你改的標題「GAS 實作研習回饋單」，而且沒有 myFunction 了。</p></div>
+<aside>這是第一次貼程式。最重要的是 Ctrl+A 全選再貼，把原本的 myFunction 整個蓋掉。如果有人只是在下面接著貼，會變成兩段程式，請他重做一次全選貼上。貼完找一下自己的標題，確認是自己設計的那一份。</aside>
+</section>
+
+
+<section data-steps="1" id="b6" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・步驟 6／8</p><h2>新增 index，貼上第二份程式</h2></div>
+<div class="cols l" style="align-items:center">
+<ol class="steps">
+<li>按左邊「檔案」旁的 <b>＋ → HTML</b></li>
+<li>名稱打 <b>index</b>，按 Enter（不用打 .html）</li>
+<li>回教學網頁，按 <b>複製 index.html</b></li>
+<li>在 index 檔裡 <b>Ctrl＋A</b> 全選、<b>Ctrl＋V</b> 貼上</li>
+<li>按 <b>Ctrl＋S</b> 儲存</li>
+</ol>
+<div class="ed">
+<div class="ed-top"><p class="nm">研習回饋表</p><p class="dp">部署 ▾</p></div>
+<div class="ed-body">
+<div class="ed-side"><p class="t1">檔案　＋</p><p class="f">程式碼.gs</p><p class="f on">index.html</p></div>
+<div class="ed-main"><p class="ln">&lt;!DOCTYPE html&gt;</p><p class="ln">&lt;html lang="zh-Hant"&gt;</p><p class="ln">&lt;head&gt;</p><p class="ln">&#160;&#160;&lt;style&gt; … &lt;/style&gt;</p><p class="ln">…</p></div>
+</div>
+</div>
+</div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>完成：左邊有兩個檔案「程式碼.gs」和「index.html」，兩個檔名旁都沒有未存檔的小圓點。</p></div>
+<aside>新增 HTML 檔時，預設會有一小段內容，一樣要全選蓋掉。巡堂時看每個人左邊是不是剛好兩個檔案，檔名是 index.html，不是 index.html.html 或 Index.html。</aside>
+</section>
+
+
+<section data-steps="1" id="b7" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・步驟 7／8</p><h2>部署，拿到填寫網址</h2></div>
+<div class="cols">
+<ol class="steps">
+<li>右上角 <b>部署 → 新增部署作業</b></li>
+<li>左邊齒輪「選取類型」→ <b>網頁應用程式</b></li>
+<li>執行身分：<b>我</b>；誰可以存取：<b>所有人</b></li>
+<li>按 <b>部署</b>，跳出授權就照右邊做</li>
+<li>複製「網頁應用程式」網址（結尾是 <b>/exec</b>）</li>
+</ol>
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="card" style="gap:12px"><p class="tag">第一次的授權</p>
+<div class="keys"><p class="key blue">授予存取權</p><p class="arr">→</p><p class="key blue">選自己的帳號</p></div>
+<div class="keys"><p class="arr">→</p><p class="key blue">進階</p><p class="arr">→</p><p class="key blue">前往…（不安全）</p><p class="arr">→</p><p class="key blue">允許</p></div>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">⚠️</span><p>學校帳號找不到「所有人」？選「網域內的所有使用者」，只有學校帳號能填；或改用個人 Gmail 重做。</p></div>
+</div>
+</div>
+<aside>這是今天最關鍵的一步，請慢慢帶。看到「Google 尚未驗證」的畫面，要按左下角很小的「進階」，再按「前往（不安全）」。部署成功會出現網址，請大家複製起來，貼到記事本或傳給自己。學校帳號有時被管理者限制，選不到所有人，就選網域內的所有使用者。</aside>
+</section>
+
+
+<section id="b8" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・步驟 8／8</p><h2>測試：自己填一份，再回試算表看</h2></div>
+<div class="cols">
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="row"><p class="badge">1</p><p>用剛才的網址打開填寫頁，填一份送出</p></div>
+<div class="row"><p class="badge">2</p><p>回到「研習回饋表」試算表</p></div>
+<div class="row"><p class="badge">3</p><p>下方多了一張 <b>回覆</b> 工作表，資料在裡面</p></div>
+<div class="row"><p class="badge">4</p><p>沒問題，就把網址貼到群組</p></div>
+</div>
+<div class="card" style="gap:14px">
+<p class="tag">之後想改題目</p>
+<ol class="bul">
+<li>回教學網頁第 1 步修改（設定還在）</li>
+<li>重新複製兩份程式，整份貼上、存檔</li>
+<li>部署 → 管理部署作業 → 鉛筆 → <b>新版本</b> → 部署</li>
+</ol>
+<p class="s">網址不變。題目改了，舊資料會自動改名「回覆_舊版」保留。</p>
+</div>
+</div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>恭喜！到這裡，你已經做出第一份自己的線上調查表了。</p></div>
+<aside>請大家互相用對方的網址填一份，填完回自己的試算表看是不是多了別人的資料，這個體驗很有感。改題目的方法前面講過，這裡再強調一次：重貼兩份程式，然後管理部署作業選新版本。</aside>
+</section>
+
+
+<section id="b-check" data-sec="實作一・基本版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作一・自我檢核</p><h2>做完了嗎？逐項打勾</h2></div>
+<div class="cards two">
+<div class="card" style="gap:14px">
+<p class="tag">做出來的東西</p>
+<ul class="bul chk">
+<li>標題是「GAS 實作研習回饋單」</li>
+<li>任教年級是下拉選單，有 4 個選項</li>
+<li>主題選項是 GAS 進階、AI 備課…</li>
+<li>拿到結尾是 /exec 的網址</li>
+</ul>
+</div>
+<div class="card" style="gap:14px">
+<p class="tag">試算表裡</p>
+<ul class="bul chk">
+<li>有一張「回覆」工作表</li>
+<li>第一列是題目，第一欄是填寫時間</li>
+<li>有自己和同事填的資料</li>
+<li>手機打開網址也能填</li>
+</ul>
+</div>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>卡住了？最常見的三個原因：檔名不是 index、部署時沒選「所有人」、改完程式沒有選「新版本」。</p></div>
+<aside>給大家兩分鐘檢核，旁邊的人互相幫忙。還沒完成的老師，看最下面三個常見原因。做完的老師可以先試著加一題，或換個顏色重新部署，練習更新版本。</aside>
+</section>
+
+
+<section id="g-intro" data-sec="實作二・萬用版" class="green" lang="zh-Hant" style="justify-content:center">
+<p class="eyebrow">第三段・實作二</p>
+<h1>萬用版：飲料訂購單</h1>
+<p class="lead">建一次，之後每次調查都不用動程式。<br>題目、價格、外觀、截止時間，全部在後台點選設定。</p>
+<div class="links"><p class="go ghost"><a href='demo/demo-general.html' rel='noopener' target='_blank'>先看填寫頁示範 ↗</a></p><p class="go ghost"><a href='demo/demo-general-admin.html' rel='noopener' target='_blank'>後台示範（密碼 demo）↗</a></p></div>
+<aside>基本版每次改題目都要重貼程式；萬用版多了一個管理後台，題目在後台改，存檔就生效。先打開示範給大家看前台和後台，再開始建置。</aside>
+</section>
+
+
+<section id="g-goal" data-sec="實作二・萬用版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・實例範本</p><h2>我們要做出來的：前台填寫＋後台管理</h2></div>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="emo">📱</p><h3>前台：填寫頁</h3><ul class="bul"><li>選飲料、甜度、冰塊、加料</li><li>自動算出小計</li><li>截止倒數、即時統計</li><li>泡泡背景、會說話的小角色</li></ul></div>
+<div class="card rise" style="--i:1"><p class="emo">🔐</p><h3>後台：管理頁</h3><ul class="bul"><li>密碼登入</li><li>改題目、價格、外觀</li><li>看統計、填答名單</li><li>一鍵套用其他範本</li></ul></div>
+<div class="card rise" style="--i:2"><p class="emo">📊</p><h3>試算表</h3><ul class="bul"><li>「回覆」工作表自動建立</li><li>每列有金額</li><li>開新一輪時，舊資料自動封存</li></ul></div>
+</div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>萬用版有 <b>三個檔案</b>：Code.gs、index（前台）、admin（後台）。程式不用改任何地方，整份貼上就好。</p></div>
+<aside>萬用版和基本版的差別在多了後台。三個檔案：Code.gs 一樣是雲端程式，index 是前台填寫頁，admin 是後台管理頁。建好之後，飲料訂購可以換成便當、研習報名，都在後台按一下就換好。</aside>
+</section>
+
+
+<section id="g1" data-sec="實作二・萬用版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・步驟 1／5</p><h2>新試算表＋Apps Script（和剛才一樣）</h2></div>
+<div class="cols">
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="row"><p class="badge">1</p><p>開新試算表，檔名改成 <b>萬用調查表</b></p></div>
+<div class="row"><p class="badge">2</p><p>選單 <b>擴充功能 → Apps Script</b></p></div>
+<div class="row"><p class="badge">3</p><p>專案名稱也改成 <b>萬用調查表</b></p></div>
+<div class="row"><p class="badge">4</p><p>另開一個分頁：教學網頁的 <b>萬用版 → 三份程式</b></p></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="tip"><span class="ico" aria-hidden="true">⚠️</span><p>請<b>開一份新的試算表</b>，不要用剛才的研習回饋表，兩份程式會互相打架。</p></div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>畫面上有兩個分頁：Apps Script 編輯器、教學網頁的三份程式。</p></div>
+</div>
+</div>
+<div class="links"><p class="go"><a target="_blank" rel="noopener" href="https://sheets.new">開新試算表 ↗</a></p><p class="go ghost"><a href='tutorial.html#g2' rel='noopener' target='_blank'>教學網頁・三份程式 ↗</a></p></div>
+<aside>第二個實例從頭開始，步驟和基本版很像，大家應該會快很多。提醒一定要新開試算表。把兩個分頁並排或用 Alt+Tab 切換，等一下要來回複製三次。</aside>
+</section>
+
+
+<section id="g2" data-sec="實作二・萬用版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・步驟 2／5</p><h2>貼上三份程式</h2></div>
+<table class="tbl" style="font-size:30px">
+<tr class="h"><th style="width:22%">教學網頁程式框</th><th style="width:30%">Apps Script 檔案</th><th>怎麼做</th></tr>
+<tr><td><b>① Code.gs</b></td><td>程式碼.gs（原本就有）</td><td>按「複製」→ 點開程式碼.gs → Ctrl＋A → Ctrl＋V</td></tr>
+<tr><td><b>② index</b></td><td>index（前台）</td><td>＋ → HTML → 名稱 index → Ctrl＋A → Ctrl＋V</td></tr>
+<tr><td><b>③ admin</b></td><td>admin（後台）</td><td>＋ → HTML → 名稱 admin → Ctrl＋A → Ctrl＋V</td></tr>
+</table>
+<div class="cols" style="align-items:center">
+<div class="ed">
+<div class="ed-top"><p class="nm">萬用調查表</p><p class="dp">部署 ▾</p></div>
+<div class="ed-body">
+<div class="ed-side"><p class="t1">檔案　＋</p><p class="f">程式碼.gs</p><p class="f">index.html</p><p class="f on">admin.html</p></div>
+<div class="ed-main"><p class="ln">&lt;!DOCTYPE html&gt;</p><p class="ln">…</p></div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>完成：左邊剛好三個檔案，全部按過 Ctrl＋S。</p></div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>檔名只能是 <b>index</b> 和 <b>admin</b>，全部小寫。</p></div>
+</div>
+</div>
+<aside>三份程式，一份對一個檔案。教學網頁每個程式框都有複製按鈕。最常出錯的是把 admin 的程式貼進 index，所以貼完請看一下 admin 檔裡有沒有「管理後台」這幾個字。</aside>
+</section>
+
+
+<section id="g3" data-sec="實作二・萬用版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・步驟 3／5</p><h2>部署（和基本版完全一樣）</h2></div>
+<div class="cols">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div class="keys"><p class="key blue">部署</p><p class="arr">→</p><p class="key blue">新增部署作業</p><p class="arr">→</p><p class="key blue">⚙ 網頁應用程式</p></div>
+<div class="card" style="padding:28px;gap:8px">
+<p style="font-size:30px">執行身分：<b>我</b></p>
+<p style="font-size:30px">誰可以存取：<b>所有人</b></p>
+</div>
+<div class="keys"><p class="key blue">部署</p><p class="arr">→</p><p class="key blue">授予存取權</p><p class="arr">→</p><p class="key blue">進階</p><p class="arr">→</p><p class="key blue">前往（不安全）</p><p class="arr">→</p><p class="key blue">允許</p></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="card hl" style="gap:12px">
+<p class="tag">部署完成會得到一個網址</p>
+<p style="font-size:28px">填寫頁：網址原樣</p>
+<p style="font-size:28px">後台：網址後面加 <b>?page=admin</b></p>
+<p class="s">不用自己記，下一步試算表會直接顯示兩個網址。</p>
+</div>
+</div>
+</div>
+<aside>這一步大家剛剛做過，應該很快。萬用版同一個網址分兩個入口：原本的網址是填寫頁，後面加上問號 page 等於 admin 就是後台。下一步設定密碼之後，試算表會直接把兩個網址秀出來。</aside>
+</section>
+
+
+<section data-steps="1" id="g4" data-sec="實作二・萬用版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・步驟 4／5</p><h2>設定後台密碼：不用改程式</h2></div>
+<div class="cols l" style="align-items:center">
+<ol class="steps">
+<li>回到「萬用調查表」試算表，按 <b>F5 重新整理</b></li>
+<li>上方選單多了一個 <b>萬用調查表</b>（等幾秒才出現）</li>
+<li>點 <b>萬用調查表 → 設定後台密碼</b></li>
+<li>輸入至少 6 個字的密碼，按「確定」</li>
+<li>畫面顯示 <b>填寫頁</b> 和 <b>後台</b> 兩個網址，複製起來</li>
+</ol>
+<div class="card hl" style="gap:14px">
+<p class="tag">試算表選單</p>
+<div class="keys"><p class="key">萬用調查表 ▾</p></div>
+<p style="font-size:28px;padding-left:12px">設定後台密碼</p>
+<p style="font-size:28px;padding-left:12px">顯示填寫頁與後台網址</p>
+</div>
+</div>
+<div class="cards two">
+<div class="ok"><span class="ico" aria-hidden="true">🔒</span><p>密碼加密存放，不會寫在程式或試算表裡。</p></div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>忘記密碼？再按一次「設定後台密碼」就好，資料不會不見。</p></div>
+</div>
+<aside>這是萬用版特別設計的地方：密碼不用改程式，在試算表的選單設定。重新整理後，選單要等幾秒才會出現。如果跳出授權視窗，照剛才的方式允許。設定完成會跳出兩個網址：填寫頁分享給大家，後台網址自己留著，不要外流。</aside>
+</section>
+
+
+<section id="g5" data-sec="實作二・萬用版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・步驟 5／5</p><h2>登入後台，認識六個分頁</h2></div>
+<table class="tbl" style="font-size:30px">
+<tr class="h"><th style="width:22%">分頁</th><th>可以做什麼</th></tr>
+<tr><td><b>統計</b></td><td>份數、總金額、組合彙總（叫貨清單）、各題統計</td></tr>
+<tr><td><b>填答名單</b></td><td>搜尋、刪除單筆、複製名單貼到 Excel</td></tr>
+<tr><td><b>題目與選項</b></td><td>新增、刪除、排順序；選項可以加價格</td></tr>
+<tr><td><b>外觀</b></td><td>顏色、字型、動態背景、會說話的小角色</td></tr>
+<tr><td><b>套用範本</b></td><td>飲料、便當、研習報名、出席、滿意度、場地借用</td></tr>
+<tr><td><b>基本設定</b></td><td>標題、說明、截止時間、暫停填寫、開始新一輪</td></tr>
+</table>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>打開後台網址，輸入剛才的密碼登入。預設已經是「週五下午茶・飲料訂購」，可以直接用。</p></div>
+<aside>帶大家登入後台，每個分頁點一下。全新安裝時，預設就是飲料訂購範本，所以接下來的實例直接在上面修改。後台每一頁改完都要按儲存，填寫頁重新整理就會看到。</aside>
+</section>
+
+
+<section style="gap:28px" id="g-drink" data-sec="實作二・萬用版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・實例 A</p><h2>題目與選項：讓系統自動算錢</h2></div>
+<div class="cols">
+<div style="display:flex;flex-direction:column;gap:20px">
+<p class="t">選項後面加 <b>「=價格」</b>，填寫頁就會自動算小計：</p>
+<div class="code">
+<p class="cap">「飲料」的選項（一行一個）</p>
+<p class="ln">珍珠奶茶=55</p>
+<p class="ln">四季春青茶=35</p>
+<p class="ln">冬瓜檸檬=45</p>
+<p class="ln">鮮奶綠=60</p>
+</div>
+<p class="t">「杯數」是數字題，勾 <b>當作數量</b>，金額就會乘上杯數。</p>
+</div>
+<div class="card hl" style="gap:16px">
+<p class="tag">跟著做</p>
+<ol class="bul">
+<li>到「題目與選項」，在「飲料」最後一行加上 <b>紅茶拿鐵=50</b></li>
+<li>按 <b>儲存題目</b></li>
+<li>到「基本設定」，截止時間按 <b>明天中午</b>，按 <b>儲存設定</b></li>
+<li>打開填寫頁重新整理：看到紅茶拿鐵、截止倒數</li>
+<li>選紅茶拿鐵＋布丁、杯數 2，小計應該是 <b>$130</b></li>
+</ol>
+</div>
+</div>
+<div class="calc" id="calc">
+<p class="ct">試算看看</p>
+<div class="ops" data-g="drink"><button type="button" data-p="55">珍珠奶茶 55</button><button type="button" data-p="35">四季春 35</button><button type="button" data-p="60">鮮奶綠 60</button><button type="button" class="on" data-p="50">紅茶拿鐵 50</button></div>
+<button type="button" class="tg on" data-p="15">＋布丁 15</button>
+<div class="stp"><button type="button" data-d="-1" aria-label="減少">−</button><b id="calcQ">2</b><span>杯</span><button type="button" data-d="1" aria-label="增加">＋</button></div>
+<p class="sum">小計 <b id="calcSum">$130</b></p>
+</div>
+<aside>價格的寫法是選項後面加等號和數字，全形等號也可以。加料是複選，每一項也可以加價格。小計等於飲料加上加料，再乘上杯數：紅茶拿鐵 50 加布丁 15 等於 65，乘 2 杯是 130。請大家實際選一次確認是 130。</aside>
+</section>
+
+
+<section id="g-look" data-sec="實作二・萬用版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・實例 B</p><h2>外觀：動態背景和會說話的小角色</h2></div>
+<div class="cols">
+<div class="card hl" style="gap:16px">
+<p class="tag">跟著做（後台「外觀」分頁）</p>
+<ol class="bul">
+<li>動態背景按 <b>🌙 星空流星</b>，看右邊預覽</li>
+<li>小角色按 <b>🦉 貓頭鷹</b> 加入</li>
+<li>把貓頭鷹的第一句改成：<b>今天下午三點送飲料喔！</b></li>
+<li>按 <b>＋ 自己新增</b>，圖示打「<b>總務</b>」，台詞自己寫一句</li>
+<li>按 <b>儲存外觀</b>，填寫頁重新整理，點角色聽它說話</li>
+</ol>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="cards two" style="gap:16px">
+<div class="card" style="padding:24px;align-items:center;text-align:center"><p class="emo">🌲🌙🫧</p><p class="s">森林螢火蟲、星空、泡泡</p></div>
+<div class="card" style="padding:24px;align-items:center;text-align:center"><p class="emo">🌸🍂❄️</p><p class="s">櫻花、落葉、雪景</p></div>
+</div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>小角色可以選動物，也可以自己輸入任何表情符號或 1～2 個字。台詞一行一句，點一次說一句。</p></div>
+<div class="tip"><span class="ico" aria-hidden="true">💡</span><p>送出後，角色會跳一下並說出感謝訊息。</p></div>
+</div>
+</div>
+<aside>這是老師們最喜歡的部分。動態背景有七種可以選，小角色最多六個，可以從動物選，也可以自己打字，例如「總務」、「校長」會變成圓形徽章。台詞自己寫，一行一句。改完一定要按儲存外觀。</aside>
+</section>
+
+
+<section id="g-collect" data-sec="實作二・萬用版" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・實例 C</p><h2>收單：統計、叫貨、下一輪</h2></div>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="badge">1</p><h3>看統計</h3><p class="t">「統計」分頁的<b>組合彙總</b>，例如「珍珠奶茶・半糖・少冰 × 3」。按 <b>複製彙總</b>，直接傳給飲料店。</p></div>
+<div class="card rise" style="--i:1"><p class="badge">2</p><h3>停止收單</h3><p class="t">到「基本設定」取消勾選「開放填寫」，或時間到自動截止。填寫頁會顯示「目前暫停填寫」。</p></div>
+<div class="card rise" style="--i:2"><p class="badge">3</p><h3>下週再訂</h3><p class="t">按 <b>開始新一輪</b>：舊資料自動封存成新工作表，統計歸零，網址不變。</p></div>
+</div>
+<div class="ok"><span class="ico" aria-hidden="true">✅</span><p>要對帳或收錢？「填答名單」按 <b>複製名單（貼到 Excel）</b>，每個人的金額都在裡面。</p></div>
+<aside>這頁展示萬用版為什麼適合常常辦的調查。組合彙總把一樣的飲料加總，打電話叫貨很方便。下週要再訂，按開始新一輪，舊資料不會刪，會改名封存，同一個網址繼續用。</aside>
+</section>
+
+
+<section data-steps="1" id="g-practice" data-sec="實作二・萬用版" class="dark" lang="zh-Hant">
+<div class="head"><p class="eyebrow">實作二・練習</p><h2>換一個用途：改成「研習報名」</h2></div>
+<div class="cols">
+<ol class="steps">
+<li>「基本設定」按 <b>開始新一輪</b>，封存飲料資料</li>
+<li>「套用範本」→ <b>研習報名</b> → 套用</li>
+<li>「基本設定」截止時間選 <b>7 天後</b></li>
+<li>「外觀」換成 <b>🌲 森林螢火蟲</b>，按儲存外觀</li>
+<li>請隔壁老師用填寫頁報名一次</li>
+</ol>
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="card" style="gap:12px"><p class="tag">完成檢查</p>
+<ul class="bul chk">
+<li>填寫頁標題變成研習報名</li>
+<li>看得到截止倒數和螢火蟲</li>
+<li>試算表「回覆」有隔壁老師的報名</li>
+</ul></div>
+<p class="s">套用範本會換掉標題和題目，但不會刪除已收到的填答，所以先開始新一輪，報名資料才不會和飲料混在一起。</p>
+</div>
+</div>
+<aside>最後的練習，不用改任何程式，全部在後台完成，讓大家體會建一次就能一直用。提醒：套範本前先按開始新一輪，飲料的舊資料會封存，新的報名資料才不會和飲料混在一起。</aside>
+</section>
+
+
+<section id="faq" data-sec="收尾" lang="zh-Hant">
+<div class="head"><p class="eyebrow">收尾</p><h2>常見問題</h2></div>
+<table class="tbl">
+<tr class="h"><th style="width:34%">狀況</th><th>怎麼辦</th></tr>
+<tr><td><b>改了程式，網頁沒變</b></td><td>部署 → 管理部署作業 → 鉛筆 → 版本選「新版本」→ 部署 <a class="jump" href="#gas-update">看步驟</a></td></tr>
+<tr><td><b>出現「找不到 index」</b></td><td>HTML 檔名要剛好是 index（萬用版還有 admin），全部小寫 <a class="jump" href="#gas-newfile">看步驟</a></td></tr>
+<tr><td><b>別人打開要求登入</b></td><td>部署時「誰可以存取」要選「所有人」 <a class="jump" href="#b7">看步驟</a></td></tr>
+<tr><td><b>學校帳號選不到「所有人」</b></td><td>選「網域內的所有使用者」，或改用個人 Gmail <a class="jump" href="#b7">看步驟</a></td></tr>
+<tr><td><b>試算表沒有新資料</b></td><td>確認是從這份試算表的「擴充功能」打開 Apps Script <a class="jump" href="#b4">看步驟</a></td></tr>
+<tr><td><b>看不到「萬用調查表」選單</b></td><td>試算表按 F5 重新整理，等幾秒 <a class="jump" href="#g4">看步驟</a></td></tr>
+<tr><td><b>忘記後台密碼</b></td><td>選單「萬用調查表 → 設定後台密碼」重設，資料不會不見 <a class="jump" href="#g4">看步驟</a></td></tr>
+</table>
+<aside>這七個問題涵蓋了九成的狀況。前三個今天現場一定會遇到。請大家拍照留存，回去自己做的時候對照。</aside>
+</section>
+
+
+<section id="gemini" data-sec="收尾" lang="zh-Hant">
+<div class="head"><p class="eyebrow">收尾</p><h2>想加特別的功能？請 Gemini 幫忙</h2></div>
+<div class="cols r">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="row"><p class="badge">1</p><p>在 Apps Script 打開要改的檔案，Ctrl＋A、Ctrl＋C</p></div>
+<div class="row"><p class="badge">2</p><p>到 Gemini 貼上右邊這段話，改掉【】裡的內容</p></div>
+<div class="row"><p class="badge">3</p><p>在這段話後面貼上程式，送出</p></div>
+<div class="row"><p class="badge">4</p><p>把 Gemini 給的程式整份貼回去，存檔，部署新版本</p></div>
+</div>
+<div class="card hl" style="gap:12px">
+<div class="row" style="justify-content:space-between"><p class="tag">複製這段話</p><button type="button" class="copybtn" id="copyPrompt">複製</button></div><div id="samplePrompt" style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px">請幫我修改下面這個 Google Apps Script 網頁程式。</p>
+<p style="font-size:28px">我想要：【例如：頁尾加上「承辦人：教務處 王老師 分機 123」】</p>
+<p style="font-size:28px">請只改我說的地方，其他功能保持不變，並給我修改後的完整程式碼，我會整份複製貼上。</p>
+<p style="font-size:28px">程式如下：</p>
+</div></div>
+</div>
+<div class="links"><p class="go"><a target="_blank" rel="noopener" href="https://gemini.google.com/">打開 Gemini ↗</a></p><p class="go ghost"><a href='tutorial.html#gemini' rel='noopener' target='_blank'>教學網頁・完整說明 ↗</a></p></div>
+<aside>題目、外觀這些在設計工具或後台就能改，不需要 Gemini。只有想加特別功能時才用。關鍵是請 Gemini 給完整程式，我們整份貼回去，不要只貼一小段。改壞了也不怕，把教學網頁的原始程式重新貼上就恢復了。</aside>
+</section>
+
+
+<section id="end" data-sec="收尾" class="dark" lang="zh-Hant" style="justify-content:center">
+<p class="eyebrow">今天的成果</p>
+<h1>兩份調查表，都是你自己做的</h1>
+<p class="lead">記住一句話：畫面在 index.html，處理在 Code.gs，資料在試算表。</p>
+<div class="links">
+<p class="go"><a href='tutorial.html' rel='noopener' target='_blank'>教學網頁（設計工具、三份程式）↗</a></p>
+<p class="go ghost"><a href='demo/demo-general.html' rel='noopener' target='_blank'>萬用版填寫頁示範 ↗</a></p>
+<p class="go ghost"><a href='demo/demo-general-admin.html' rel='noopener' target='_blank'>萬用版後台示範（密碼 demo）↗</a></p>
+</div>
+<p class="s">講師：王朝杰　｜　有問題歡迎隨時詢問</p>
+<aside>收尾。請大家回去後，先把萬用版用在下一次真的要收的調查上，用一次就會了。教學網頁和示範的連結都在這頁，可以拍照或從群組取得。謝謝大家。</aside>
+</section>
+
+</div></div>
+<div id="prog"></div>
+<div id="notes" hidden><b>講者備註</b><span id="notesText"></span></div>
+<div id="menu" hidden>
+  <div class="top"><p>點選任一頁直接跳過去。鍵盤：← → 換頁、M 目錄、N 備註、F 全螢幕</p>
+  <div class="res"><a href='tutorial.html' rel='noopener' target='_blank'>教學網頁 ↗</a><a href='demo/demo-general.html' rel='noopener' target='_blank'>填寫頁示範 ↗</a><a href='demo/demo-general-admin.html' rel='noopener' target='_blank'>後台示範 ↗</a></div></div>
+  <div class="in" id="menuList"></div>
+</div>
+<div id="toast" hidden></div>
+<nav id="bar" aria-label="簡報控制">
+  <button id="prev" aria-label="上一頁">←</button>
+  <span id="count"></span>
+  <button id="next" aria-label="下一頁">→</button>
+  <span id="secname"></span>
+  <button id="btnMenu" aria-pressed="false">目錄</button>
+  <button id="btnNotes" class="wide" aria-pressed="false">講者備註</button>
+  <button id="btnReset" class="wide">清除打勾</button>
+  <button id="btnFull" class="wide">全螢幕</button>
+</nav>
+<script>
+(function(){
+  var slides = [].slice.call(document.querySelectorAll('#stage > section'));
+  var ids = slides.map(function(s){return s.id;}), cur = 0;
+  var stage = document.getElementById('stage'), vp = document.getElementById('viewport');
+  var $ = function(id){return document.getElementById(id);};
+  var KEY = 'gas-deck-v2';
+  var mem = {}; try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(e) {} }
+  function fit(){ var w = vp.clientWidth, h = vp.clientHeight, s = Math.min(w/1920, h/1080); stage.style.transform = 'translate(' + ((w-1920*s)/2) + 'px,' + ((h-1080*s)/2) + 'px) scale(' + s + ')'; }
+  function titleOf(s){ var h = s.querySelector('h2,h1'); return h ? h.textContent.replace(/\s+/g,' ').trim() : s.id; }
+  function show(i, fromHash){
+    i = Math.max(0, Math.min(slides.length-1, i));
+    slides[cur].classList.remove('on'); cur = i; slides[cur].classList.add('on');
+    $('count').textContent = (cur+1) + ' / ' + slides.length;
+    $('secname').textContent = slides[cur].dataset.sec + '・' + titleOf(slides[cur]);
+    $('prog').style.width = ((cur+1)/slides.length*100) + '%';
+    var a = slides[cur].querySelector('aside'); $('notesText').textContent = a ? a.textContent : '';
+    if (!fromHash && location.hash !== '#' + ids[cur]) { try { history.replaceState(null, '', '#' + ids[cur]); } catch(e) { location.hash = ids[cur]; } }
+    [].forEach.call(document.querySelectorAll('#menu a[data-i]'), function(x){ x.classList.toggle('cur', +x.dataset.i === cur); });
+  }
+  function go(d){ show(cur + d); }
+  function fromHash(){ var i = ids.indexOf(decodeURIComponent((location.hash||'').slice(1))); if (i >= 0) show(i, true); }
+  var groups = {}, gorder = [];
+  slides.forEach(function(s,i){ var g = s.dataset.sec; if(!groups[g]){groups[g]=[];gorder.push(g);} groups[g].push(i); });
+  $('menuList').innerHTML = gorder.map(function(g){
+    return '<div><h4>' + g + '</h4><ol>' + groups[g].map(function(i){ return '<li><a href="#' + ids[i] + '" data-i="' + i + '"><span>' + (i+1) + '</span>' + titleOf(slides[i]).replace(/</g,'&lt;') + '</a></li>'; }).join('') + '</ol></div>';
+  }).join('');
+  function toggleMenu(on){ var m = $('menu'); if (on === undefined) on = m.hidden; m.hidden = !on; $('btnMenu').setAttribute('aria-pressed', on); }
+  function toggleNotes(){ var n = $('notes'); n.hidden = !n.hidden; $('btnNotes').setAttribute('aria-pressed', !n.hidden); }
+  function toast(t){ var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.hidden = true; }, 1800); }
+
+  /* tick-off steps & checklists (remembered on this computer) */
+  [].forEach.call(document.querySelectorAll('section[data-steps] .steps li, .chk li'), function(li, n){
+    var k = li.closest('section').id + ':' + n; li.dataset.k = k; li.tabIndex = 0; li.setAttribute('role', 'checkbox');
+    var on = !!mem[k]; li.classList.toggle('done', on); li.setAttribute('aria-checked', on);
+  });
+  function tick(li){ var on = !li.classList.contains('done'); li.classList.toggle('done', on); li.setAttribute('aria-checked', on); if (on) mem[li.dataset.k] = 1; else delete mem[li.dataset.k]; save(); }
+
+  /* price calculator */
+  function calc(){
+    var c = $('calc'); if (!c) return;
+    var d = c.querySelector('[data-g=drink] .on'), t = c.querySelector('.tg'), q = +$('calcQ').textContent;
+    var sum = ((d ? +d.dataset.p : 0) + (t.classList.contains('on') ? +t.dataset.p : 0)) * q;
+    $('calcSum').textContent = '$' + sum;
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var a = t.closest('a');
+    if (a) { var href = a.getAttribute('href') || ''; if (href.charAt(0) === '#' && href.length > 1) { var i = ids.indexOf(href.slice(1)); if (i >= 0) { e.preventDefault(); toggleMenu(false); show(i); } } return; }
+    var li = t.closest('section[data-steps] .steps li, .chk li'); if (li) return tick(li);
+    var qb = t.closest('.qa button');
+    if (qb) {
+      var qz = qb.closest('.qz'), bs = [].slice.call(qz.querySelectorAll('.qa button')), k = bs.indexOf(qb), ok = k === +qz.dataset.ans, ex = qz.querySelector('.qe');
+      bs.forEach(function(b, j){ b.classList.remove('right', 'wrong'); if (j === +qz.dataset.ans && ok) b.classList.add('right'); });
+      qb.classList.add(ok ? 'right' : 'wrong');
+      ex.hidden = false; ex.classList.toggle('no', !ok);
+      if (!ex.dataset.t) ex.dataset.t = ex.textContent;
+      ex.textContent = (ok ? '答對了！' : '再想想看～ ') + (ok ? ex.dataset.t : '');
+      return;
+    }
+    var hs = t.closest('[data-hs]');
+    if (hs && hs.closest('#gas-where')) {
+      var v = hs.dataset.hs, was = hs.classList.contains('hl');
+      [].forEach.call(document.querySelectorAll('#gas-where [data-hs]'), function(x){ x.classList.toggle('hl', !was && x.dataset.hs === v); });
+      return;
+    }
+    var op = t.closest('.phone[data-live] .op');
+    if (op && op.parentNode.classList.contains('ops')) { [].forEach.call(op.parentNode.children, function(x){ x.classList.toggle('on', x === op); }); return; }
+    var pb = t.closest('.phone[data-live] .btn');
+    if (pb) {
+      var ph = pb.closest('.phone'), qs = ph.querySelectorAll('.q');
+      [].forEach.call(qs, function(x){ x.hidden = true; }); pb.hidden = true;
+      var m = document.createElement('p'); m.className = 'done-msg'; m.textContent = '✓ 已收到，謝謝您的回饋！'; ph.appendChild(m);
+      setTimeout(function(){ m.remove(); [].forEach.call(qs, function(x){ x.hidden = false; }); pb.hidden = false; }, 2200);
+      return;
+    }
+    var cb = t.closest('#calc button');
+    if (cb) {
+      if (cb.dataset.d) $('calcQ').textContent = Math.max(1, Math.min(20, +$('calcQ').textContent + +cb.dataset.d));
+      else if (cb.classList.contains('tg')) cb.classList.toggle('on');
+      else [].forEach.call(cb.parentNode.children, function(x){ x.classList.toggle('on', x === cb); });
+      return calc();
+    }
+    if (t.closest('#copyPrompt')) {
+      var txt = [].map.call($('samplePrompt').querySelectorAll('p'), function(p){ return p.textContent; }).join('\n');
+      var fb = function(){ var r = document.createRange(); r.selectNodeContents($('samplePrompt')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('已選取文字，請按 Ctrl+C 複製'); };
+      try { navigator.clipboard.writeText(txt).then(function(){ toast('已複製，貼到 Gemini 吧'); }, fb); } catch(err) { fb(); }
+    }
+  });
+  $('prev').onclick = function(){ go(-1); };
+  $('next').onclick = function(){ go(1); };
+  $('btnMenu').onclick = function(){ toggleMenu(); };
+  $('btnNotes').onclick = toggleNotes;
+  $('btnReset').onclick = function(){ mem = {}; save(); [].forEach.call(document.querySelectorAll('li.done'), function(li){ li.classList.remove('done'); li.setAttribute('aria-checked', false); }); toast('已清除所有打勾'); };
+  $('btnFull').onclick = function(){
+    try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){ toast('這個視窗不支援全螢幕，可按 F11'); }); }
+    catch(e) { toast('這個視窗不支援全螢幕，可按 F11'); }
+  };
+  document.addEventListener('keydown', function(e){
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key, f = document.activeElement;
+    if ((k === 'Enter' || k === ' ') && f && f.matches && f.matches('li[data-k]')) { e.preventDefault(); return tick(f); }
+    if (f && f.tagName === 'BUTTON' && (k === 'Enter' || k === ' ')) return;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); go(1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(-1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length-1);
+    else if (k === 'm' || k === 'M') toggleMenu();
+    else if (k === 'n' || k === 'N') toggleNotes();
+    else if (k === 'f' || k === 'F') $('btnFull').click();
+    else if (k === 'Escape') toggleMenu(false);
+  });
+  var sx = null;
+  vp.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, {passive:true});
+  vp.addEventListener('touchend', function(e){ if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); });
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', fromHash);
+  fit(); calc();
+  slides[0].classList.add('on');
+  var start = ids.indexOf(decodeURIComponent((location.hash||'').slice(1)));
+  show(start >= 0 ? start : 0, start >= 0);
+})();
+</script>
+</body>
+</html>

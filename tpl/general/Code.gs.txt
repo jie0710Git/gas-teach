@@ -1,0 +1,375 @@
+/****************************************************************
+ * 萬用調查表（前台＋後台）Code.gs
+ * 研習報名、飲料訂購、便當、出席調查、滿意度……題目和選項都在後台自由設定
+ * 檔案：Code.gs、index（前台）、admin（後台）三個檔案放在同一個專案
+ * 這個檔案不用修改，整份貼上即可。
+ * 第一次使用：
+ *   1. 部署 → 新增部署作業 → 網頁應用程式（執行身分：我），完成授權
+ *   2. 回試算表重新整理 → 上方選單「萬用調查表」→「設定後台密碼」
+ * 忘記密碼：再按一次「設定後台密碼」即可（不會刪資料）
+ ****************************************************************/
+
+const SHEET = '回覆';
+const BASE = ['填報時間', '填寫人'];
+const TYPES = ['text', 'textarea', 'radio', 'checkbox', 'select', 'number', 'date'];
+const CHOICE = { radio: 1, checkbox: 1, select: 1 };
+const SETTING_KEYS = ['title', 'desc', 'deadline', 'open', 'nameLabel', 'allowEdit', 'showSummary', 'questions',
+  'color', 'bg', 'font', 'header', 'radius', 'icon', 'submitText', 'thanks', 'scene', 'critters'];
+const STYLE_CHOICES = { bg: ['gray', 'cream', 'tint', 'dark'], font: ['sans', 'round', 'serif', 'hand'], header: ['block', 'gradient', 'plain'], radius: ['round', 'normal', 'square'],
+  scene: ['none', 'firefly', 'star', 'bubble', 'petal', 'leaf', 'snow'] };
+
+const DEFAULTS = {
+  title: '週五下午茶・飲料訂購',
+  desc: '這週五下午茶由學校招待，每人一杯。請在截止前填寫，用同一個名字再送一次會覆蓋前一筆。',
+  deadline: '',
+  open: true,
+  nameLabel: '姓名',
+  allowEdit: true,
+  showSummary: true,
+  color: '#1F7A4A',
+  bg: 'gray',
+  font: 'sans',
+  header: 'block',
+  radius: 'round',
+  icon: '🧋',
+  submitText: '送出',
+  thanks: '已收到，謝謝！',
+  scene: 'bubble',  // 動態背景：none 無、firefly 森林螢火蟲、star 星空、bubble 泡泡、petal 櫻花、leaf 落葉、snow 雪景
+  critters: [       // 會說話的小角色：點一下會依序說出 lines 裡的話
+    { icon: '🧋', name: '珍奶', lines: ['週五下午茶，記得在截止前填喔！', '甜度和冰塊都要選喔～', '用同一個名字再送一次，會更新你的填答。'] },
+    { icon: '🐱', name: '小貓', lines: ['喵～我要半糖少冰！', '填完可以看看下面的統計喔。'] }
+  ],
+  questions: [
+    { id: 'q1', label: '處室／年級', type: 'select', options: ['教務處', '學務處', '總務處', '輔導室', '一年級', '二年級', '三年級', '四年級', '五年級', '六年級'], required: true, hint: '', qty: false },
+    { id: 'q2', label: '飲料', type: 'radio', options: ['珍珠奶茶=55', '四季春青茶=35', '冬瓜檸檬=45', '鮮奶綠=60'], required: true, hint: '選項後面的數字是價格', qty: false },
+    { id: 'q3', label: '甜度', type: 'radio', options: ['正常', '少糖', '半糖', '微糖', '無糖'], required: true, hint: '', qty: false },
+    { id: 'q4', label: '冰塊', type: 'radio', options: ['正常冰', '少冰', '微冰', '去冰', '熱'], required: true, hint: '', qty: false },
+    { id: 'q5', label: '加料', type: 'checkbox', options: ['珍珠=10', '椰果=10', '布丁=15'], required: false, hint: '可複選', qty: false },
+    { id: 'q6', label: '杯數', type: 'number', options: [], required: true, hint: '金額會乘上杯數', qty: true },
+    { id: 'q7', label: '備註', type: 'textarea', options: [], required: false, hint: '', qty: false }
+  ]
+};
+
+/* ========== 網頁入口 ========== */
+function doGet(e) {
+  const admin = e && e.parameter && e.parameter.page === 'admin';
+  return HtmlService.createHtmlOutputFromFile(admin ? 'admin' : 'index')
+    .setTitle(admin ? '管理後台｜' + getSettings_().title : getSettings_().title)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// 試算表上方會出現「萬用調查表」選單
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('萬用調查表')
+    .addItem('設定後台密碼', 'setupPassword')
+    .addItem('顯示填寫頁與後台網址', 'showUrls')
+    .addToUi();
+}
+
+// 用選單設定密碼：只有能編輯這份試算表的人按得到，密碼不會寫在程式裡
+function setupPassword() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('設定後台密碼', '請輸入後台密碼（至少 6 個字），之後登入後台要用：', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const pw = r.getResponseText().trim();
+  if (pw.length < 6) { ui.alert('密碼至少要 6 個字，請再按一次「設定後台密碼」。'); return; }
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('SETTINGS')) p.setProperty('SETTINGS', JSON.stringify(DEFAULTS));
+  if (!p.getProperty('SALT')) p.setProperty('SALT', Utilities.getUuid());
+  p.setProperty('PW', hash_(pw));
+  ensureSheet_(columns_(getSettings_()));
+  showUrls('密碼設定完成！\n\n');
+}
+
+function showUrls(prefix) {
+  const url = ScriptApp.getService().getUrl();
+  const ui = SpreadsheetApp.getUi();
+  if (!url) { ui.alert('還沒有部署成網頁：請到 Apps Script 右上角按「部署 → 新增部署作業」。'); return; }
+  ui.alert((typeof prefix === 'string' ? prefix : '') + '填寫頁（分享給大家）：\n' + url + '\n\n後台（自己用，請勿外流）：\n' + url + '?page=admin');
+}
+
+/* ========== 共用小工具 ========== */
+function getSettings_() {
+  const raw = PropertiesService.getScriptProperties().getProperty('SETTINGS');
+  const saved = raw ? JSON.parse(raw) : {};
+  if (raw && saved.scene === undefined) { saved.scene = 'none'; saved.critters = []; }  // 舊版設定：不自動加動畫
+  return Object.assign({}, DEFAULTS, saved);
+}
+
+function hash_(s) {
+  const salt = PropertiesService.getScriptProperties().getProperty('SALT') || '';
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + String(s), Utilities.Charset.UTF_8));
+}
+
+function text_(v) {
+  v = String(v == null ? '' : v).trim();
+  return v === '' ? '' : "'" + v;  // 以文字存，避免日期或公式被轉換
+}
+
+// 「珍珠奶茶=55」→ { name: '珍珠奶茶', price: 55 }；沒有價格時 price 為 null
+function parseOpt_(o) {
+  const m = String(o).match(/^(.*?)\s*[=＝]\s*\$?\s*(\d+(?:\.\d+)?)\s*元?$/);
+  return m && m[1] ? { name: m[1].trim(), price: Number(m[2]) } : { name: String(o).trim(), price: null };
+}
+
+function hasPrice_(s) {
+  return s.questions.some(function (q) { return CHOICE[q.type] && q.options.some(function (o) { return parseOpt_(o).price != null; }); });
+}
+
+function columns_(s) {
+  return BASE.concat(s.questions.map(function (q) { return q.label; })).concat(hasPrice_(s) ? ['金額'] : []);
+}
+
+function status_(s) {
+  if (!s.open) return { open: false, reason: '目前暫停填寫' };
+  if (s.deadline && new Date() > new Date(s.deadline)) return { open: false, reason: '已超過填寫截止時間' };
+  return { open: true, reason: '' };
+}
+
+// 確保「回覆」工作表存在，缺少的欄位接在最右邊（改過題目名稱時，舊欄位會保留）
+function ensureSheet_(cols) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET);
+  if (!sh) sh = ss.insertSheet(SHEET, 0);
+  const head = sh.getLastColumn() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0] : [];
+  const add = cols.filter(function (c) { return head.indexOf(c) < 0; });
+  if (add.length) {
+    sh.getRange(1, head.length + 1, 1, add.length).setValues([add]);
+    sh.getRange(1, 1, 1, head.length + add.length).setFontWeight('bold').setBackground('#e3f1e6');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function readRows_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+  if (!sh || sh.getLastRow() < 1) return { headers: [], rows: [] };
+  const vals = sh.getDataRange().getDisplayValues();
+  const head = vals[0];
+  return {
+    headers: head,
+    rows: vals.slice(1).map(function (r, i) {
+      const o = { _row: i + 2 };
+      head.forEach(function (h, j) { o[h] = r[j]; });
+      return o;
+    })
+  };
+}
+
+function summary_(s) {
+  const rows = readRows_().rows;
+  return {
+    total: rows.length,
+    q: s.questions.filter(function (q) { return CHOICE[q.type]; }).map(function (q) {
+      const counts = {};
+      q.options.forEach(function (o) { counts[parseOpt_(o).name] = 0; });
+      rows.forEach(function (r) {
+        String(r[q.label] || '').split('、').forEach(function (v) { if (v in counts) counts[v]++; });
+      });
+      return { label: q.label, counts: counts };
+    })
+  };
+}
+
+/* ========== 前台用 ========== */
+function getPublicConfig() {
+  const s = getSettings_();
+  const st = status_(s);
+  const url = ScriptApp.getService().getUrl();
+  return {
+    title: s.title, desc: s.desc, deadline: s.deadline, nameLabel: s.nameLabel, allowEdit: s.allowEdit,
+    style: { color: s.color, bg: s.bg, font: s.font, header: s.header, radius: s.radius, icon: s.icon, submitText: s.submitText, thanks: s.thanks,
+      scene: s.scene, critters: s.critters },
+    questions: s.questions.map(function (q) {
+      return { label: q.label, type: q.type, required: q.required, hint: q.hint, qty: q.qty, options: q.options.map(parseOpt_) };
+    }),
+    priced: hasPrice_(s),
+    summary: s.showSummary ? summary_(s) : null,
+    open: st.open, reason: st.reason, adminUrl: url + '?page=admin'
+  };
+}
+
+function submitForm(d) {
+  const s = getSettings_();
+  const st = status_(s);
+  if (!st.open) throw new Error(st.reason);
+  const name = String(d && d.name || '').trim();
+  if (!name) throw new Error('請填寫' + s.nameLabel);
+  if (name.length > 50) throw new Error(s.nameLabel + '太長了');
+  const ans = (d && d.answers) || {};
+  const out = {};
+  let amount = 0, qty = 1;
+
+  s.questions.forEach(function (q) {
+    let v = ans[q.label];
+    if (CHOICE[q.type]) {
+      const opts = q.options.map(parseOpt_);
+      const names = opts.map(function (o) { return o.name; });
+      let pick = q.type === 'checkbox' ? (Array.isArray(v) ? v : []) : (v ? [v] : []);
+      pick = pick.map(String).filter(function (x, i, a) { return names.indexOf(x) >= 0 && a.indexOf(x) === i; });
+      if (q.type !== 'checkbox') pick = pick.slice(0, 1);
+      if (q.required && !pick.length) throw new Error('請選擇：' + q.label);
+      pick.forEach(function (x) { const o = opts[names.indexOf(x)]; if (o.price != null) amount += o.price; });
+      out[q.label] = pick.join('、');
+    } else if (q.type === 'number') {
+      v = String(v == null ? '' : v).trim();
+      if (v === '') { if (q.required) throw new Error('請填寫：' + q.label); out[q.label] = ''; return; }
+      const n = Number(v);
+      if (!isFinite(n) || n < 0) throw new Error(q.label + ' 請填 0 以上的數字');
+      out[q.label] = n;
+      if (q.qty) qty *= n;
+    } else {
+      v = String(v == null ? '' : v).trim();
+      if (q.required && !v) throw new Error('請填寫：' + q.label);
+      if (v.length > 1000) throw new Error(q.label + ' 字數太多（上限 1000 字）');
+      out[q.label] = v;
+    }
+  });
+
+  const priced = hasPrice_(s);
+  amount = Math.round(amount * qty * 100) / 100;
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheet_(columns_(s));
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+    const nameCol = head.indexOf('填寫人') + 1;
+    let updated = false;
+    if (s.allowEdit && sh.getLastRow() > 1) {
+      const names = sh.getRange(2, nameCol, sh.getLastRow() - 1, 1).getDisplayValues();
+      for (let i = names.length - 1; i >= 0; i--) {
+        if (names[i][0] === name) { sh.deleteRow(i + 2); updated = true; }
+      }
+    }
+    const row = head.map(function (h) {
+      if (h === '填報時間') return new Date();
+      if (h === '填寫人') return text_(name);
+      if (h === '金額') return priced ? amount : '';
+      if (!(h in out)) return '';
+      return typeof out[h] === 'number' ? out[h] : text_(out[h]);
+    });
+    sh.appendRow(row);
+    return { updated: updated, amount: priced ? amount : null };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ========== 後台用（每個函式都先檢查登入） ========== */
+function adminLogin(pw) {
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('fails') || 0);
+  if (fails >= 5) throw new Error('密碼錯誤次數過多，請 10 分鐘後再試');
+  const saved = PropertiesService.getScriptProperties().getProperty('PW');
+  if (!saved) throw new Error('還沒設定後台密碼：請回到試算表，按上方選單「萬用調查表 → 設定後台密碼」');
+  if (hash_(pw) !== saved) {
+    cache.put('fails', String(fails + 1), 600);
+    throw new Error('密碼錯誤');
+  }
+  const token = Utilities.getUuid();
+  cache.put('t_' + token, '1', 21600);  // 6 小時內有效
+  return token;
+}
+
+function auth_(token) {
+  if (!token || !CacheService.getScriptCache().get('t_' + token)) throw new Error('登入已逾時，請重新登入');
+}
+
+function getAdminData(token) {
+  auth_(token);
+  const s = getSettings_();
+  const data = readRows_();
+  const url = ScriptApp.getService().getUrl();
+  return {
+    settings: s, status: status_(s), headers: data.headers, rows: data.rows,
+    frontUrl: url, sheetUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl()
+  };
+}
+
+function cleanQuestions_(qs) {
+  if (!Array.isArray(qs) || !qs.length) throw new Error('至少要有一題');
+  if (qs.length > 50) throw new Error('題目最多 50 題');
+  const seen = {};
+  return qs.map(function (q, i) {
+    const label = String(q.label || '').trim();
+    if (!label) throw new Error('第 ' + (i + 1) + ' 題沒有題目文字');
+    if (BASE.indexOf(label) >= 0 || label === '金額') throw new Error('題目不能取名為「' + label + '」');
+    if (seen[label]) throw new Error('有兩題同名：' + label);
+    seen[label] = 1;
+    const type = TYPES.indexOf(q.type) >= 0 ? q.type : 'text';
+    const options = (Array.isArray(q.options) ? q.options : String(q.options || '').split('\n'))
+      .map(function (o) { return String(o).trim(); }).filter(String);
+    if (CHOICE[type] && !options.length) throw new Error('「' + label + '」至少要有一個選項');
+    return {
+      id: String(q.id || 'q' + Date.now() + i), label: label, type: type,
+      options: CHOICE[type] ? options : [], required: !!q.required,
+      hint: String(q.hint || '').trim(), qty: type === 'number' && !!q.qty
+    };
+  });
+}
+
+// 小角色最多 6 個；圖示最多 4 個字（表情符號或文字），每個角色最多 10 句話
+function cleanCritters_(list) {
+  return (Array.isArray(list) ? list : []).map(function (c) {
+    c = c || {};
+    const lines = (Array.isArray(c.lines) ? c.lines : String(c.lines || '').split('\n'))
+      .map(function (l) { return String(l).trim().slice(0, 60); }).filter(String).slice(0, 10);
+    return { icon: Array.from(String(c.icon || '').trim()).slice(0, 4).join(''), name: String(c.name || '').trim().slice(0, 10), lines: lines };
+  }).filter(function (c) { return c.icon; }).slice(0, 6);
+}
+
+function saveSettings(token, patch) {
+  auth_(token);
+  const p = PropertiesService.getScriptProperties();
+  if (patch.password) {
+    if (String(patch.password).length < 6) throw new Error('新密碼至少 6 個字');
+    p.setProperty('PW', hash_(patch.password));
+  }
+  const s = getSettings_();
+  SETTING_KEYS.forEach(function (k) { if (patch[k] !== undefined) s[k] = patch[k]; });
+  s.title = String(s.title || '').trim() || '未命名調查';
+  s.nameLabel = String(s.nameLabel || '').trim() || '姓名';
+  s.open = !!s.open; s.allowEdit = !!s.allowEdit; s.showSummary = !!s.showSummary;
+  if (!/^#[0-9a-fA-F]{6}$/.test(s.color)) s.color = DEFAULTS.color;
+  Object.keys(STYLE_CHOICES).forEach(function (k) { if (STYLE_CHOICES[k].indexOf(s[k]) < 0) s[k] = DEFAULTS[k]; });
+  s.icon = Array.from(String(s.icon || '').trim()).slice(0, 4).join('');
+  s.submitText = String(s.submitText || '').trim().slice(0, 12) || '送出';
+  s.thanks = String(s.thanks || '').trim().slice(0, 200) || '已收到，謝謝！';
+  s.critters = cleanCritters_(s.critters);
+  s.questions = cleanQuestions_(s.questions);
+  p.setProperty('SETTINGS', JSON.stringify(s));
+  ensureSheet_(columns_(s));
+  return getAdminData(token);
+}
+
+function deleteRow(token, row, name) {
+  auth_(token);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+    const cur = sh.getRange(row, head.indexOf('填寫人') + 1).getDisplayValue();
+    if (row < 2 || cur !== name) throw new Error('資料已變動，請重新整理後再刪除');
+    sh.deleteRow(row);
+  } finally {
+    lock.releaseLock();
+  }
+  return getAdminData(token);
+}
+
+// 開始新一輪：目前的回覆改名封存，換一張新的空白工作表（不會刪資料）
+function newRound(token) {
+  auth_(token);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+    if (sh) sh.setName('封存_' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMdd_HHmmss'));
+    ensureSheet_(columns_(getSettings_()));
+  } finally {
+    lock.releaseLock();
+  }
+  return getAdminData(token);
+}

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Huninn&family=Noto+Serif+TC:wght@400;700&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+  :root{--accent:#1F7A4A;--bg:#F2F1EC;--card:#FFFFFF;--line:#DEDAD0;--ink:#1D2420;--soft:#5E6862;--warn:#B83E26;--sun:#F2C94C;--f:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+  *{box-sizing:border-box;min-width:0}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f)}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:24px;margin:0;font-weight:900;text-wrap:balance}
+  h2{font-size:17px;margin:0 0 10px}
+  .login{max-width:380px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;gap:14px;text-align:center}
+  input,select,textarea{font:16px var(--f);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+  textarea{resize:vertical}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+  input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  button,.btn{font:500 15px var(--f);border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;min-height:40px;white-space:nowrap}
+  button:hover,.btn:hover{border-color:var(--accent)}
+  .go{background:var(--accent);color:var(--on,#fff);border-color:var(--accent);font-weight:700}
+  .danger{color:var(--warn)}
+  .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .top .row{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{display:inline-block;padding:2px 12px;border-radius:99px;font-size:13px;font-weight:700;margin-left:8px;vertical-align:middle}
+  .pill.on{background:var(--accent);color:var(--on,#fff)}
+  .pill.off{background:var(--warn);color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  .stat b{display:block;font-size:28px;color:color-mix(in srgb,var(--accent) 70%,#1D2420);font-variant-numeric:tabular-nums;line-height:1.25}
+  .stat span{color:var(--soft);font-size:13px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+  label.f{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+  label.f b{color:var(--ink)}
+  label.ck{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+  .hint{font-size:13px;color:var(--soft);margin:4px 0 0}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--soft)}
+  .quick button{min-height:32px;padding:3px 10px;font-size:13px}
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+  .tabs button{flex:none}
+  .tabs .on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+  .breaks{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:10px}
+  .brk{background:#FAF9F5;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .brk h3{margin:0 0 6px;font-size:14px;color:var(--soft)}
+  .bar{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.4em auto;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+  .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar i{display:block;height:10px;border-radius:5px;background:var(--accent);min-width:2px}
+  .bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+  .bar small{color:var(--soft);font-variant-numeric:tabular-nums;min-width:4em;text-align:right}
+  .combo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .combo li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;background:#FAF9F5;border-radius:10px}
+  .combo b{font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:22em;overflow:hidden;text-overflow:ellipsis}
+  th{color:var(--soft);font-size:13px;background:#FAF9F5;position:sticky;top:0}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .qe{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#FCFBF8;display:grid;gap:10px}
+  .qe .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .qe .hd b{margin-right:auto;font-size:14px;color:var(--soft)}
+  .qe .hd button{min-height:34px;padding:2px 10px}
+  .qe .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+  .tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+  .tpl{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px;background:#FCFBF8}
+  .tpl h3{margin:0;font-size:16px}
+  .tpl p{margin:0;font-size:13px;color:var(--soft)}
+  .tpl button{justify-self:start}
+  .sw{display:flex;gap:8px;flex-wrap:wrap}
+  .sw button{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+  .sw button.on{box-shadow:0 0 0 3px var(--ink)}
+  .sw .pick{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);cursor:pointer}
+  .sw .pick input{width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid var(--line);cursor:pointer;background:none}
+  .lookgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+  .lookform{display:grid;gap:14px}
+  .lab{display:block;font-size:14px;margin-bottom:6px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{min-height:36px;padding:4px 14px}
+  .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #pv{position:sticky;top:12px}
+  .pv{--bg:#F3F4F1;--card:#fff;--line:#E0E2DC;--ink:#1D2420;--soft:#5E6862;--r:16px;--pill:99px;--font:"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);font-family:var(--font);border-radius:14px;overflow:hidden;border:1px solid var(--line);padding-bottom:14px}
+  .pv[data-bg=cream]{--bg:#F7F1E3;--card:#FFFDF7;--line:#E6DCC6;--ink:#2A2418;--soft:#6B604B}
+  .pv[data-bg=tint]{--bg:color-mix(in srgb,var(--a) 11%,#fff);--line:color-mix(in srgb,var(--a) 22%,#fff)}
+  .pv[data-bg=dark]{--bg:#15191C;--card:#1F2529;--line:#353D42;--ink:#EEF1EC;--soft:#A3ADA7}
+  .pv[data-font=round]{--font:"Huninn",sans-serif}.pv[data-font=serif]{--font:"Noto Serif TC",serif}.pv[data-font=hand]{--font:"LXGW WenKai TC",sans-serif}
+  .pv[data-radius=normal]{--r:9px;--pill:9px}.pv[data-radius=square]{--r:3px;--pill:3px}
+  .pvh{background:var(--a);color:var(--o);padding:18px 16px 30px;display:grid;gap:4px;margin-bottom:-16px}
+  .pv[data-header=gradient] .pvh{background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 55%,#1b1030))}
+  .pv[data-header=plain] .pvh{background:transparent;color:var(--ink);border-top:6px solid var(--a);padding-bottom:10px;margin-bottom:0}
+  .pv[data-header=plain] .pvh b{color:var(--a)}
+  .pvh b{font-size:19px}.pvh span{font-size:12px;opacity:.85}
+  .pvc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 12px 10px;padding:12px;position:relative}
+  .pvc p{margin:0 0 8px;font-size:14px}
+  .pvo{display:flex;flex-wrap:wrap;gap:6px}
+  .pvo span{border:1.5px solid var(--line);border-radius:var(--pill);padding:4px 12px;font-size:13px}
+  .pvo span.on{background:var(--a);border-color:var(--a);color:var(--o)}
+  .pvi{border:1.5px solid var(--line);border-radius:calc(var(--r) * .65);padding:6px 10px;font-size:13px;color:var(--soft)}
+  .pvb{margin:0 12px;text-align:right}.pvb span{display:inline-block;background:var(--a);color:var(--o);border-radius:calc(var(--r) * .75);padding:8px 20px;font-weight:700;font-size:14px}
+  .pv{position:relative;isolation:isolate}
+  .pv>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+  .pv[data-scene=firefly]{background:linear-gradient(180deg,#0E2A1F,#06140F)}
+  .pv[data-scene=star]{background:linear-gradient(180deg,#0B1030,#28346A)}
+  .pv[data-scene=snow]{background:linear-gradient(180deg,#34506F,#8FA9C2)}
+  .pv[data-scene=bubble]{background:linear-gradient(180deg,#E3F5FB,#8ACFE6)}
+  .pv[data-tone=dark][data-header=plain] .pvh,.pv[data-tone=dark][data-header=plain] .pvh b{color:#fff}
+  .pvcr{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin:0 12px 8px;position:relative;z-index:2}
+  .pvcr .cw{position:relative}
+  .pvcr button{border:0;background:none;min-height:0;padding:0;font-size:30px;line-height:1.2;cursor:pointer}
+  .pvcr .tx{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--a);color:var(--o);font-size:12px;font-weight:900}
+  .pvsay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:#1D2420;border-radius:10px;padding:5px 9px;font-size:12px;width:max-content;max-width:170px;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:3}
+  .crs{display:grid;gap:10px;margin-top:10px}
+  .cre{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#FCFBF8;display:grid;gap:8px}
+  .cre .crh{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center}
+  .cre .crh input[data-ck=icon]{font-size:22px;text-align:center;padding:4px}
+  .cre textarea{min-height:76px}
+  .seg button.pre{font-size:14px}
+  @media(max-width:760px){.lookgrid{grid-template-columns:minmax(0,1fr)}#pv{position:static}}
+  .dirty{color:var(--warn);font-size:13px;font-weight:700}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:8px 18px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+  .toast.on{opacity:1}
+  .err{color:var(--warn);font-weight:700;min-height:1.4em}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:8}
+  .sheet .box{max-width:440px;width:100%}
+  @media(max-width:600px){.qe .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="sheet" id="sheet" hidden></div>
+
+<script>
+var token = '', D = null, tab = 'stat', q = '', draftQ = null, dirty = false;
+var TYPES = [['text', '簡答'], ['textarea', '段落'], ['radio', '單選'], ['checkbox', '複選'], ['select', '下拉選單'], ['number', '數字'], ['date', '日期']];
+var CHOICE = { radio: 1, checkbox: 1, select: 1 };
+var COLORS = ['#1F7A4A', '#1F5FA8', '#0E7C86', '#7A3FA0', '#C2416B', '#B83E26', '#D9822B', '#2F3A44'];
+var TPL = [
+  { name: '飲料訂購', note: '品項含價格、甜度冰塊、加料、杯數，自動算金額', title: '週五下午茶・飲料訂購', desc: '這週五下午茶，每人一杯。請在截止前填寫，用同一個名字再送一次會覆蓋前一筆。', nameLabel: '姓名', allowEdit: true, showSummary: true, questions: [
+    { label: '處室／年級', type: 'select', options: ['教務處', '學務處', '總務處', '輔導室', '一年級', '二年級', '三年級', '四年級', '五年級', '六年級'], required: true },
+    { label: '飲料', type: 'radio', options: ['珍珠奶茶=55', '四季春青茶=35', '冬瓜檸檬=45', '鮮奶綠=60'], required: true, hint: '選項後面的數字是價格' },
+    { label: '甜度', type: 'radio', options: ['正常', '少糖', '半糖', '微糖', '無糖'], required: true },
+    { label: '冰塊', type: 'radio', options: ['正常冰', '少冰', '微冰', '去冰', '熱'], required: true },
+    { label: '加料', type: 'checkbox', options: ['珍珠=10', '椰果=10', '布丁=15'], hint: '可複選' },
+    { label: '杯數', type: 'number', required: true, qty: true, hint: '金額會乘上杯數' },
+    { label: '備註', type: 'textarea' }] },
+  { name: '便當訂購', note: '主餐價格、葷素、飯量，適合研習或會議午餐', title: '校務會議午餐・便當訂購', desc: '請於前一天中午前完成訂購，便當會送到會議室。', nameLabel: '姓名', allowEdit: true, showSummary: true, questions: [
+    { label: '主餐', type: 'radio', options: ['雞腿便當=100', '排骨便當=95', '鯖魚便當=95', '素食便當=85'], required: true },
+    { label: '飯量', type: 'radio', options: ['正常', '飯少一點', '不要飯'], required: true },
+    { label: '數量', type: 'number', required: true, qty: true },
+    { label: '備註', type: 'text', hint: '例如：不要辣、不吃蔥' }] },
+  { name: '研習報名', note: '服務學校、職稱、場次、飲食，研習或工作坊用', title: '寒假教師增能研習・報名', desc: '本研習核發研習時數，請填寫正確資料。', nameLabel: '姓名', allowEdit: true, showSummary: false, questions: [
+    { label: '服務學校', type: 'text', required: true },
+    { label: '職稱', type: 'select', options: ['導師', '科任教師', '行政人員', '代理代課教師', '其他'], required: true },
+    { label: '參加場次', type: 'checkbox', options: ['1/20 上午', '1/20 下午', '1/21 上午'], required: true, hint: '可複選' },
+    { label: '午餐', type: 'radio', options: ['葷食', '素食', '不需要'], required: true },
+    { label: '聯絡電話', type: 'text', required: true },
+    { label: '想對講師說的話', type: 'textarea' }] },
+  { name: '出席調查', note: '是否出席、同行人數，聚餐、親師座談都適用', title: '期末聚餐・出席調查', desc: '請在週三前回覆，方便訂位。', nameLabel: '姓名', allowEdit: true, showSummary: true, questions: [
+    { label: '是否出席', type: 'radio', options: ['出席', '不克出席', '尚未確定'], required: true },
+    { label: '同行人數（不含自己）', type: 'number', hint: '沒有就填 0' },
+    { label: '飲食', type: 'radio', options: ['葷食', '素食'] },
+    { label: '備註', type: 'text' }] },
+  { name: '滿意度回饋', note: '1–5 分量表加開放意見，活動結束後用', title: '研習回饋問卷', desc: '感謝參與，請花一分鐘給我們回饋。', nameLabel: '姓名（可填暱稱）', allowEdit: false, showSummary: true, questions: [
+    { label: '整體滿意度', type: 'radio', options: ['5 非常滿意', '4 滿意', '3 普通', '2 不滿意', '1 非常不滿意'], required: true },
+    { label: '內容實用程度', type: 'radio', options: ['5 非常實用', '4 實用', '3 普通', '2 不太實用', '1 不實用'], required: true },
+    { label: '最有收穫的部分', type: 'textarea' },
+    { label: '建議', type: 'textarea' }] },
+  { name: '場地借用登記', note: '日期、時段、場地、用途，一份表管理借用', title: '專科教室借用登記', desc: '借用前請先確認統計表，避免撞時段。', nameLabel: '借用人', allowEdit: false, showSummary: true, questions: [
+    { label: '借用日期', type: 'date', required: true },
+    { label: '時段', type: 'select', options: ['第 1 節', '第 2 節', '第 3 節', '第 4 節', '第 5 節', '第 6 節', '第 7 節'], required: true },
+    { label: '場地', type: 'radio', options: ['電腦教室', '自然教室', '視聽教室', '演講廳'], required: true },
+    { label: '用途', type: 'text', required: true }] }
+];
+
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function money(n) { return '$' + Number(n || 0).toLocaleString('zh-TW'); }
+function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { e.classList.remove('on'); }, 2200); }
+var store = { get: function () { try { return sessionStorage.getItem('adm2') || ''; } catch (e) { return ''; } }, set: function (v) { try { v ? sessionStorage.setItem('adm2', v) : sessionStorage.removeItem('adm2'); } catch (e) {} } };
+function parseOpt(o) { var m = String(o).match(/^(.*?)\s*[=＝]\s*\$?\s*(\d+(?:\.\d+)?)\s*元?$/); return m && m[1] ? { name: m[1].trim(), price: +m[2] } : { name: String(o).trim(), price: null }; }
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+var LOOK_KEYS = ['color', 'bg', 'font', 'header', 'radius', 'icon', 'submitText', 'thanks', 'scene', 'critters'];
+var LOOK_OPTS = {
+  scene: [['none', '不要動畫'], ['firefly', '🌲 森林螢火蟲'], ['star', '🌙 星空流星'], ['bubble', '🫧 泡泡'], ['petal', '🌸 櫻花飄落'], ['leaf', '🍂 落葉'], ['snow', '❄️ 雪景']],
+  bg: [['gray', '淺灰'], ['cream', '米白'], ['tint', '淡淡的主題色'], ['dark', '深色']],
+  font: [['sans', '黑體'], ['round', '圓體'], ['serif', '明體'], ['hand', '手寫楷體']],
+  header: [['block', '色塊'], ['gradient', '漸層'], ['plain', '簡潔白底']],
+  radius: [['round', '圓潤'], ['normal', '一般'], ['square', '方正']]
+};
+// 小角色範本：點一下就加入，加入後可以再改圖示、名字和台詞
+var CRITTER_PRESETS = [
+  { icon: '🦉', name: '貓頭鷹', lines: ['咕咕～歡迎來填寫！', '慢慢填，不用急喔。', '填完記得按送出！'] },
+  { icon: '🐿️', name: '松鼠', lines: ['嗨！我在這裡！', '每一題都看清楚再選喔。'] },
+  { icon: '🐱', name: '小貓', lines: ['喵～歡迎！', '有標 * 的是必填喔。'] },
+  { icon: '🐶', name: '小狗', lines: ['汪！謝謝你來填！', '截止前都可以修改喔。'] },
+  { icon: '🐰', name: '兔子', lines: ['蹦蹦～快來填寫吧！', '填好了嗎？'] },
+  { icon: '🐸', name: '青蛙', lines: ['呱！今天也辛苦了。', '記得在截止前填完喔！'] },
+  { icon: '🐧', name: '企鵝', lines: ['搖搖擺擺～歡迎！', '有問題可以問承辦老師喔。'] },
+  { icon: '🐻', name: '小熊', lines: ['抱一個！謝謝你。', '一起完成調查吧！'] },
+  { icon: '🦋', name: '蝴蝶', lines: ['飛呀飛～歡迎！'] },
+  { icon: '⛄', name: '雪人', lines: ['冬天快樂！', '天氣冷，記得多穿一點。'] }
+];
+var look = null, pvScene = null;
+function isEmoji(s) { try { return new RegExp('\\p{Extended_Pictographic}', 'u').test(s); } catch (e) { return true; } }
+function onColor(hex) { var n = parseInt(String(hex).slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 165 ? '#1D2420' : '#fff'; }
+function pvHtml() {
+  var L = look;
+  var cr = (L.critters || []).filter(function (c) { return c.icon; });
+  return '<div class="pv" data-bg="' + L.bg + '" data-font="' + L.font + '" data-header="' + L.header + '" data-radius="' + L.radius + '" data-scene="' + esc(L.scene || 'none') + '" data-tone="' + ({ firefly: 'dark', star: 'dark', snow: 'dark' }[L.scene] || '') + '" style="--a:' + L.color + ';--o:' + onColor(L.color) + '">' +
+    '<canvas id="pvCanvas" aria-hidden="true"></canvas>' +
+    '<div class="pvh"><b>' + esc((L.icon ? L.icon + ' ' : '') + D.settings.title) + '</b><span>' + esc(D.settings.desc).slice(0, 40) + '</span></div>' +
+    (cr.length ? '<div class="pvcr" style="margin-top:24px">' + cr.map(function (c, i) {
+      return '<span class="cw"><button type="button" data-pvc="' + i + '" title="點我說話">' + (isEmoji(c.icon) ? esc(c.icon) : '<span class="tx">' + esc(c.icon) + '</span>') + '</button></span>';
+    }).join('') + '</div>' : '') +
+    '<div class="pvc"><p><b>' + esc((D.settings.questions[0] || {}).label || '第一題') + '</b></p><div class="pvo"><span class="on">選項一</span><span>選項二</span><span>選項三</span></div></div>' +
+    '<div class="pvc"><p><b>' + esc(D.settings.nameLabel) + '</b></p><div class="pvi">王小明</div></div>' +
+    '<div class="pvb"><span>' + esc(L.submitText || '送出') + '</span></div></div>';
+}
+function choice(k, title) {
+  return '<div><b class="lab">' + title + '</b><div class="seg">' + LOOK_OPTS[k].map(function (o) {
+    return '<button type="button" data-look="' + k + '" data-v="' + o[0] + '" class="' + (look[k] === o[0] ? 'on' : '') + '"' + (k === 'font' ? ' style="font-family:' + ({ sans: 'Noto Sans TC', round: 'Huninn', serif: 'Noto Serif TC', hand: 'LXGW WenKai TC' })[o[0]] + '"' : '') + '>' + o[1] + '</button>';
+  }).join('') + '</div></div>';
+}
+function critRows() {
+  return look.critters.map(function (c, i) {
+    return '<div class="cre" data-ci="' + i + '"><div class="crh"><input data-ck="icon" maxlength="8" value="' + esc(c.icon) + '" aria-label="圖示" placeholder="🐣">' +
+      '<input data-ck="name" maxlength="10" value="' + esc(c.name) + '" placeholder="名字（可不填）" aria-label="名字">' +
+      '<button type="button" class="danger" data-crm="' + i + '">刪除</button></div>' +
+      '<textarea data-ck="lines" maxlength="700" placeholder="一行一句，點一次說一句，例如：&#10;歡迎來填寫！&#10;記得週五前填完喔！" aria-label="要說的話">' + esc((c.lines || []).join('\n')) + '</textarea></div>';
+  }).join('');
+}
+function drawCrit() {
+  $('crList').innerHTML = critRows() || '<p class="hint" style="margin:0">還沒有小角色。點上面的動物加入，或按「自己新增」。</p>';
+  $('crCount').textContent = look.critters.length + ' / 6';
+  refreshPv();
+}
+function drawLook() {
+  if (!look) { look = {}; LOOK_KEYS.forEach(function (k) { look[k] = clone(D.settings[k] == null ? '' : D.settings[k]); }); }
+  if (!Array.isArray(look.critters)) look.critters = [];
+  if (!look.scene) look.scene = 'none';
+  $('pane').innerHTML = '<div class="box"><div class="top" style="margin-bottom:6px"><h2 style="margin:0">外觀</h2><button type="button" class="go" id="saveLook">儲存外觀</button></div>' +
+    '<p class="hint" style="margin:-2px 0 14px">右邊是預覽，儲存後填寫頁立即套用。</p><div class="lookgrid"><div class="lookform">' +
+    '<div><b class="lab">主題顏色</b><div class="sw">' + COLORS.map(function (c) { return '<button type="button" data-color="' + c + '" class="' + (look.color.toLowerCase() === c.toLowerCase() ? 'on' : '') + '" style="background:' + c + '" aria-label="顏色 ' + c + '"></button>'; }).join('') +
+    '<label class="pick" title="自己選顏色"><input type="color" id="lkColor" value="' + esc(look.color) + '"><span>自訂</span></label></div></div>' +
+    choice('bg', '背景') + choice('scene', '動態背景') +
+    '<p class="hint" style="margin:-8px 0 0">森林、星空、雪景會換成該場景的背景色；看的人如果手機設定「減少動態效果」，會自動變成靜止畫面。</p>' +
+    '<div><b class="lab">會說話的小角色 <span id="crCount" style="color:var(--soft);font-weight:400"></span></b>' +
+    '<p class="hint" style="margin:0 0 8px">點動物直接加入；也可以按「自己新增」，輸入任何表情符號或 1～2 個字（例如「校長」）。填寫的人點角色，會依序說出你寫的話；送出後角色會說感謝訊息。</p>' +
+    '<div class="seg">' + CRITTER_PRESETS.map(function (c, i) { return '<button type="button" class="pre" data-cradd="' + i + '">' + c.icon + ' ' + esc(c.name) + '</button>'; }).join('') +
+    '<button type="button" class="pre" data-cradd="new">＋ 自己新增</button></div><div class="crs" id="crList"></div></div>' +
+    choice('font', '字型') + choice('header', '頁首樣式') + choice('radius', '邊角') +
+    '<div class="grid"><label class="f"><b>標題前的小圖示</b><input id="lkIcon" maxlength="4" value="' + esc(look.icon) + '" placeholder="可放表情符號，例如 🍱"></label>' +
+    '<label class="f"><b>送出按鈕文字</b><input id="lkSubmit" maxlength="12" value="' + esc(look.submitText) + '"></label></div>' +
+    '<label class="f"><b>送出後的感謝訊息</b><input id="lkThanks" maxlength="200" value="' + esc(look.thanks) + '"></label>' +
+    '</div><div id="pv"></div></div></div>';
+  drawCrit();
+}
+function refreshPv() {
+  var p = $('pv'); if (!p) return;
+  if (pvScene) { pvScene.stop(); pvScene = null; }
+  p.innerHTML = pvHtml();
+  var cv = $('pvCanvas');
+  if (cv && cv.getContext && LOOK_OPTS.scene.some(function (o) { return o[0] === look.scene && o[0] !== 'none'; })) pvScene = makeScene(cv, look.scene);
+}
+function pvSay(i) {
+  var c = (look.critters || []).filter(function (x) { return x.icon; })[i]; if (!c) return;
+  var lines = (c.lines || []).filter(function (l) { return String(l).trim(); }); if (!lines.length) lines = ['（還沒寫要說的話）'];
+  pvSay.n = pvSay.n || {}; var k = c.icon + i, n = pvSay.n[k] || 0; pvSay.n[k] = n + 1;
+  Array.prototype.forEach.call(document.querySelectorAll('.pvsay'), function (x) { x.remove(); });
+  var b = document.createElement('div'); b.className = 'pvsay'; b.textContent = lines[n % lines.length];
+  document.querySelector('[data-pvc="' + i + '"]').parentNode.appendChild(b);
+  clearTimeout(pvSay.h); pvSay.h = setTimeout(function () { b.remove(); }, 3000);
+}
+/* 動態背景（與填寫頁相同的程式） */
+function makeScene(cv, kind) {
+  var ctx = cv.getContext('2d'), still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var P = [], W = 0, H = 0, raf = 0, last = 0, shoot = null, dpr = Math.min(2, window.devicePixelRatio || 1);
+  var N = { firefly: 34, star: 110, bubble: 26, petal: 26, leaf: 20, snow: 80 }[kind] || 0, LEAF = ['#D9822B', '#C0562F', '#E3B23C', '#9A6130'];
+  function R(a, b) { return a + Math.random() * (b - a); }
+  function spawn(init) {
+    return { x: R(0, W), y: init ? R(0, H) : (kind === 'bubble' ? H + R(10, 40) : -R(10, 40)), s: R(.5, 1.2), ph: R(0, 6.3), a: R(0, 6.3), c: LEAF[Math.floor(R(0, 4))] };
+  }
+  function size() { var r = cv.getBoundingClientRect(); W = r.width || 1; H = r.height || 1; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function fill() { P = []; var n = Math.max(6, Math.round(N * Math.min(1, Math.sqrt(W * H / 960000)))); for (var i = 0; i < n; i++) P.push(spawn(true)); }
+  function trees() {
+    var k = Math.min(1, H / 700); ctx.fillStyle = '#04100B';
+    for (var i = 0, n = Math.ceil(W / 64) + 1; i < n; i++) {
+      var x = i * 64 - 20 + (i % 2) * 18, h = (80 + (i * 37 % 70)) * k;
+      ctx.beginPath(); ctx.moveTo(x - 34 * k, H); ctx.lineTo(x, H - h); ctx.lineTo(x + 34 * k, H); ctx.fill();
+    }
+  }
+  function draw(t) {
+    var dt = last ? Math.min(3, (t - last) / 16.7) : 1; last = t;
+    ctx.clearRect(0, 0, W, H);
+    if (kind === 'firefly') trees();
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i];
+      if (kind === 'firefly') {
+        p.a += .01 * dt; p.x += Math.cos(p.a + p.ph) * .35 * p.s * dt; p.y += Math.sin(p.a * 1.3 + p.ph) * .25 * p.s * dt;
+        if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+        var g = .35 + .65 * Math.abs(Math.sin(t / 900 * p.s + p.ph));
+        ctx.fillStyle = 'rgba(214,255,120,' + (g * .18) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, 9 * p.s, 0, 6.3); ctx.fill();
+        ctx.fillStyle = 'rgba(240,255,170,' + g + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2 * p.s, 0, 6.3); ctx.fill();
+      } else if (kind === 'star') {
+        ctx.fillStyle = 'rgba(255,255,240,' + (.4 + .6 * Math.abs(Math.sin(t / 1400 * p.s + p.ph))) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4 * p.s, 0, 6.3); ctx.fill();
+      } else if (kind === 'bubble') {
+        p.y -= (.5 + p.s * .7) * dt; p.x += Math.sin(t / 900 + p.ph) * .3 * dt;
+        if (p.y < -30) { P[i] = spawn(false); continue; }
+        var r = 5 + p.s * 9;
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5; ctx.fillStyle = 'rgba(255,255,255,.18)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(p.x - r * .35, p.y - r * .35, r * .18, 0, 6.3); ctx.fill();
+      } else {
+        p.y += (kind === 'snow' ? .4 + p.s * .6 : .5 + p.s * .5) * dt;
+        p.x += (Math.sin(t / 1200 + p.ph) * .5 + (kind === 'snow' ? 0 : .25)) * dt; p.a += .02 * p.s * dt;
+        if (p.y > H + 30 || p.x > W + 30) { P[i] = spawn(false); continue; }
+        if (kind === 'snow') { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.2 + p.s * 2, 0, 6.3); ctx.fill(); continue; }
+        var z = 5 + p.s * 5;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(1, Math.abs(Math.cos(p.a * .7)) * .6 + .4);
+        ctx.beginPath();
+        if (kind === 'petal') { ctx.fillStyle = 'rgba(244,160,184,.9)'; ctx.ellipse(0, 0, z, z * .62, 0, 0, 6.3); }
+        else { ctx.fillStyle = p.c; ctx.moveTo(-z * 1.2, 0); ctx.quadraticCurveTo(0, -z, z * 1.2, 0); ctx.quadraticCurveTo(0, z, -z * 1.2, 0); }
+        ctx.fill(); ctx.restore();
+      }
+    }
+    if (kind === 'star' && !still) {
+      if (!shoot && Math.random() < .004 * dt) shoot = { x: R(W * .3, W), y: R(0, H * .35), l: 0 };
+      if (shoot) {
+        shoot.l += dt; var d = shoot.l * 9;
+        ctx.strokeStyle = 'rgba(255,255,255,' + Math.max(0, 1 - shoot.l / 40) + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(shoot.x - d, shoot.y + d * .45); ctx.lineTo(shoot.x - d + 70, shoot.y + d * .45 - 32); ctx.stroke();
+        if (shoot.l > 40) shoot = null;
+      }
+    }
+    if (!still) raf = requestAnimationFrame(draw);
+  }
+  function onR() { var pw = W; size(); if (Math.abs(W - pw) > 40 || !P.length) fill(); if (still) draw(0); }
+  size(); fill(); window.addEventListener('resize', onR);
+  if (still) draw(0); else raf = requestAnimationFrame(draw);
+  return { stop: function () { cancelAnimationFrame(raf); window.removeEventListener('resize', onR); ctx.clearRect(0, 0, W, H); } };
+}
+
+
+function call(fn, args, ok, btn) {
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = '處理中…'; }
+  var r = google.script.run.withSuccessHandler(function (res) { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } ok(res); })
+    .withFailureHandler(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; }
+      if (/逾時/.test(e.message)) { logout(); return; }
+      if (!D) { drawLogin(e.message); return; }
+      toast('⚠️ ' + e.message);
+    });
+  r[fn].apply(r, args);
+}
+function confirmBox(title, text, okText, ok) {
+  $('sheet').innerHTML = '<div class="box"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="top" style="margin:0;justify-content:flex-end"><button type="button" id="cNo">取消</button><button type="button" class="go" id="cYes">' + esc(okText) + '</button></div></div>';
+  $('sheet').hidden = false; $('cNo').focus();
+  $('cNo').onclick = function () { $('sheet').hidden = true; };
+  $('cYes').onclick = function () { $('sheet').hidden = true; ok(); };
+}
+
+/* ---------- 登入 ---------- */
+function drawLogin(msg) {
+  $('app').innerHTML = '<form class="login" id="loginForm"><h1>管理後台</h1><p class="hint">請輸入管理密碼</p>' +
+    '<input type="password" id="pw" placeholder="管理密碼" autocomplete="current-password"><button class="go" id="loginBtn">登入</button><p class="err">' + esc(msg || '') + '</p></form>';
+  $('pw').focus();
+}
+function logout() { token = ''; store.set(''); D = null; drawLogin('已登出或登入逾時，請重新登入'); }
+function load() { call('getAdminData', [token], setData); }
+function setData(d) { D = d; draftQ = clone(d.settings.questions); dirty = false; look = null; document.documentElement.style.setProperty('--accent', d.settings.color); document.documentElement.style.setProperty('--on', onColor(d.settings.color)); draw(); }
+
+/* ---------- 統計 ---------- */
+function priced() { return D.settings.questions.some(function (x) { return CHOICE[x.type] && x.options.some(function (o) { return parseOpt(o).price != null; }); }); }
+function qtyOf(r) {
+  var n = 1; D.settings.questions.forEach(function (x) { if (x.type === 'number' && x.qty && r[x.label] !== '') n *= Number(r[x.label]) || 0; }); return n;
+}
+function stats() {
+  var rows = D.rows, total = 0, combos = {}, by = [];
+  var cq = D.settings.questions.filter(function (x) { return x.type === 'radio' || x.type === 'checkbox'; });
+  rows.forEach(function (r) {
+    total += Number(String(r['金額'] || '').replace(/[^\d.]/g, '')) || 0;
+    var key = cq.map(function (x) { return r[x.label]; }).filter(String).join('・');
+    if (key) combos[key] = (combos[key] || 0) + qtyOf(r);
+  });
+  D.settings.questions.forEach(function (x) {
+    if (CHOICE[x.type]) {
+      var c = {}, p = {};
+      x.options.forEach(function (o) { var po = parseOpt(o); c[po.name] = 0; p[po.name] = po.price; });
+      rows.forEach(function (r) { String(r[x.label] || '').split('、').forEach(function (v) { if (v in c) c[v] += x.type === 'select' ? 1 : qtyOf(r); }); });
+      by.push({ label: x.label, c: c, p: p, unit: x.type === 'select' ? '人' : '份' });
+    } else if (x.type === 'number') {
+      var sum = 0, n = 0; rows.forEach(function (r) { if (r[x.label] !== '') { sum += Number(r[x.label]) || 0; n++; } });
+      by.push({ label: x.label, sum: sum, n: n });
+    }
+  });
+  return { total: total, combos: combos, by: by, last: rows.length ? rows[rows.length - 1]['填報時間'] : '—' };
+}
+function comboText(st) {
+  return Object.keys(st.combos).sort(function (a, b) { return st.combos[b] - st.combos[a]; }).map(function (k) { return k + ' × ' + st.combos[k]; }).join('\n');
+}
+
+/* ---------- 主畫面 ---------- */
+function draw() {
+  if (pvScene) { pvScene.stop(); pvScene = null; }
+  var s = D.settings, st = stats();
+  $('app').innerHTML =
+    '<div class="top"><h1>' + esc(s.title) + '<span class="pill ' + (D.status.open ? 'on">開放填寫中' : 'off">' + esc(D.status.reason)) + '</span></h1><div class="row">' +
+    '<a class="btn" href="' + esc(D.frontUrl) + '" target="_blank" rel="noopener">開啟填寫頁</a><a class="btn" href="' + esc(D.sheetUrl) + '" target="_blank" rel="noopener">開啟試算表</a><button type="button" id="reload">重新整理</button><button type="button" id="logout">登出</button></div></div>' +
+    '<div class="stats"><div class="stat"><b>' + D.rows.length + '</b><span>已填份數</span></div>' +
+    (priced() ? '<div class="stat"><b>' + money(st.total) + '</b><span>總金額</span></div>' : '') +
+    '<div class="stat"><b>' + s.questions.length + '</b><span>題目數</span></div><div class="stat"><b style="font-size:16px;line-height:2.4">' + esc(st.last) + '</b><span>最後一筆</span></div></div>' +
+    '<div class="tabs" role="tablist">' + [['stat', '統計'], ['list', '填答名單'], ['qs', '題目與選項'], ['look', '外觀'], ['tpl', '套用範本'], ['set', '基本設定']].map(function (t) {
+      return '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + (t[0] === 'qs' && dirty ? ' •' : '') + '</button>';
+    }).join('') + '</div><div id="pane"></div>';
+  ({ stat: drawStat, list: drawList, qs: drawQs, look: drawLook, tpl: drawTpl, set: drawSet })[tab](st);
+}
+
+function drawStat(st) {
+  var combo = comboText(st);
+  $('pane').innerHTML = (combo ? '<div class="box"><div class="top" style="margin-bottom:8px"><h2 style="margin:0">組合彙總（叫貨、訂餐用）</h2><button type="button" id="copyCombo">複製彙總</button></div>' +
+    '<p class="hint" style="margin:-4px 0 10px">把單選、複選題的答案合在一起數，例如「珍珠奶茶・半糖・少冰 × 3」，已乘上數量。</p><ul class="combo">' +
+    combo.split('\n').map(function (l) { var i = l.lastIndexOf(' × '); return '<li><span>' + esc(l.slice(0, i)) + '</span><b>× ' + esc(l.slice(i + 3)) + '</b></li>'; }).join('') + '</ul></div>' : '') +
+    '<div class="box"><h2>各題統計</h2><div class="breaks">' + (st.by.length ? st.by.map(function (b) {
+      if (b.c) {
+        var keys = Object.keys(b.c), max = Math.max.apply(null, keys.map(function (k) { return b.c[k]; }).concat(1));
+        return '<div class="brk"><h3>' + esc(b.label) + '</h3>' + keys.map(function (k) {
+          return '<div class="bar"><span title="' + esc(k) + '">' + esc(k) + '</span><i style="width:' + (b.c[k] / max * 100) + '%"></i><em>' + b.c[k] + '</em><small>' + (b.p[k] != null ? money(b.p[k] * b.c[k]) : '') + '</small></div>';
+        }).join('') + '</div>';
+      }
+      return '<div class="brk"><h3>' + esc(b.label) + '</h3><p style="margin:0;font-size:24px;font-weight:900">合計 ' + b.sum + '</p><p class="hint">' + b.n + ' 人填寫</p></div>';
+    }).join('') : '<p class="hint">沒有選擇題或數字題可以統計，文字題請看「填答名單」。</p>') + '</div></div>';
+  if ($('copyCombo')) $('copyCombo').onclick = function () { copy(combo + (priced() ? '\n總金額 ' + money(st.total) : '')); };
+}
+
+function drawList() {
+  var h = D.headers.filter(String);
+  var rows = D.rows.filter(function (r) { return !q || h.some(function (k) { return String(r[k]).indexOf(q) >= 0; }); });
+  $('pane').innerHTML = '<div class="box"><div class="top" style="margin-bottom:10px"><input type="search" id="q" placeholder="搜尋姓名或任何內容" value="' + esc(q) + '" style="max-width:280px">' +
+    '<div class="row"><button type="button" id="copyTsv">複製名單（貼到 Excel）</button></div></div>' +
+    (rows.length ? '<div class="tbl"><table><thead><tr>' + h.map(function (k) { return '<th>' + esc(k) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr>' + h.map(function (k) { return '<td' + (k === '金額' ? ' class="num"' : '') + ' title="' + esc(r[k]) + '">' + esc(r[k]) + '</td>'; }).join('') +
+          '<td><button type="button" class="danger" data-del="' + r._row + '" data-name="' + esc(r['填寫人']) + '">刪除</button></td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="hint">' + (q ? '找不到符合的資料' : '還沒有人填寫。把填寫頁網址分享出去吧！') + '</p>') + '</div>';
+  $('q').oninput = function () { q = this.value; drawList(); var e = $('q'); e.focus(); e.setSelectionRange(q.length, q.length); };
+  $('copyTsv').onclick = function () {
+    copy([h.join('\t')].concat(D.rows.map(function (r) { return h.map(function (k) { return String(r[k]).replace(/[\t\n]/g, ' '); }).join('\t'); })).join('\n'));
+  };
+}
+
+function qeHtml(x, i) {
+  var choice = !!CHOICE[x.type];
+  return '<div class="qe" data-i="' + i + '"><div class="hd"><b>第 ' + (i + 1) + ' 題</b>' +
+    '<button type="button" data-mv="-1" ' + (i ? '' : 'disabled') + ' aria-label="上移">↑</button><button type="button" data-mv="1" ' + (i < draftQ.length - 1 ? '' : 'disabled') + ' aria-label="下移">↓</button>' +
+    '<button type="button" class="danger" data-rm>刪除</button></div>' +
+    '<div class="two"><label class="f"><b>題目</b><input data-k="label" value="' + esc(x.label) + '" placeholder="例如：飲料"></label>' +
+    '<label class="f"><b>題型</b><select data-k="type">' + TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (x.type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label></div>' +
+    (choice ? '<label class="f"><b>選項（一行一個）</b><textarea data-k="options" rows="' + Math.max(3, Math.min(8, (x.options || []).length + 1)) + '" placeholder="珍珠奶茶=55&#10;四季春青茶=35">' + esc((x.options || []).join('\n')) + '</textarea>' +
+      '<span>要算錢的話，在選項後面加「=價格」，例如 <b>珍珠奶茶=55</b>。</span></label>' : '') +
+    '<label class="f"><b>說明文字（選填）</b><input data-k="hint" value="' + esc(x.hint || '') + '" placeholder="顯示在題目下方的小字"></label>' +
+    '<div class="row" style="display:flex;gap:18px;flex-wrap:wrap"><label class="ck"><input type="checkbox" data-k="required"' + (x.required ? ' checked' : '') + '>必填</label>' +
+    (x.type === 'number' ? '<label class="ck"><input type="checkbox" data-k="qty"' + (x.qty ? ' checked' : '') + '>當作數量（金額會乘上這個數字）</label>' : '') + '</div></div>';
+}
+function drawQs() {
+  $('pane').innerHTML = '<div class="box"><div class="top" style="margin-bottom:6px"><h2 style="margin:0">題目與選項</h2><span class="dirty" id="dirty">' + (dirty ? '有尚未儲存的修改' : '') + '</span></div>' +
+    '<p class="hint" style="margin:-2px 0 12px">「' + esc(D.settings.nameLabel) + '」是固定的第一題，在「基本設定」改名稱。改了題目名稱，試算表會多一欄新的，舊欄位的資料會保留。</p>' +
+    '<div id="qlist">' + draftQ.map(qeHtml).join('') + '</div>' +
+    '<div class="top" style="margin:0"><button type="button" id="addQ">＋ 新增題目</button><div class="row"><button type="button" id="undoQ"' + (dirty ? '' : ' disabled') + '>復原</button><button type="button" class="go" id="saveQ">儲存題目</button></div></div></div>';
+}
+function markDirty() { dirty = true; var e = $('dirty'); if (e) e.textContent = '有尚未儲存的修改'; var u = $('undoQ'); if (u) u.disabled = false; }
+
+function drawTpl() {
+  $('pane').innerHTML = '<div class="box"><h2>套用範本</h2><p class="hint" style="margin:-4px 0 12px">套用後會換掉標題、說明和全部題目，之後都可以再改。已經收到的填答不會刪除；要辦新的一次調查，建議先到「基本設定」按「開始新一輪」。</p><div class="tpls">' +
+    TPL.map(function (t, i) { return '<div class="tpl"><h3>' + esc(t.name) + '</h3><p>' + esc(t.note) + '</p><p>' + t.questions.map(function (x) { return esc(x.label); }).join('、') + '</p><button type="button" data-tpl="' + i + '">套用這個範本</button></div>'; }).join('') + '</div></div>';
+}
+
+function pad(n) { return ('0' + n).slice(-2); }
+function localStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function drawSet() {
+  var s = D.settings;
+  $('pane').innerHTML = '<div class="box"><h2>基本設定</h2><div class="grid">' +
+    '<label class="f"><b>標題</b><input id="sTitle" value="' + esc(s.title) + '"></label>' +
+    '<label class="f"><b>第一題（填寫人）的名稱</b><input id="sName" value="' + esc(s.nameLabel) + '" placeholder="姓名、班級座號、借用人…"></label></div>' +
+    '<label class="f" style="margin-top:12px"><b>說明</b><textarea id="sDesc" rows="3">' + esc(s.desc) + '</textarea></label>' +
+    '<label class="f" style="margin-top:12px;max-width:22em"><b>截止時間</b><input type="datetime-local" id="sDl" value="' + esc(s.deadline ? String(s.deadline).slice(0, 16) : '') + '"><span>清空代表不限截止</span></label>' +
+    '<div class="quick">快速設定：<button type="button" data-dl="today17">今天 17:00</button><button type="button" data-dl="tmr12">明天中午</button><button type="button" data-dl="d3">3 天後</button><button type="button" data-dl="d7">7 天後</button><button type="button" data-dl="none">不限</button></div>' +
+    '<div style="display:grid;gap:10px;margin-top:16px"><label class="ck"><input type="checkbox" id="sOpen"' + (s.open ? ' checked' : '') + '>開放填寫（取消勾選＝暫停）</label>' +
+    '<label class="ck"><input type="checkbox" id="sEdit"' + (s.allowEdit ? ' checked' : '') + '>同一個名字再送一次，覆蓋前一筆（訂飲料、報名建議打開；匿名問卷請關閉）</label>' +
+    '<label class="ck"><input type="checkbox" id="sSum"' + (s.showSummary ? ' checked' : '') + '>在填寫頁顯示目前統計（不顯示姓名）</label></div>' +
+    '<label class="f" style="margin-top:16px;max-width:22em"><b>修改後台密碼（不改請留空）</b><input type="password" id="sPw" autocomplete="new-password" placeholder="至少 6 個字"></label>' +
+    '<div class="top" style="margin:16px 0 0;justify-content:flex-end"><button type="button" class="go" id="saveSet">儲存設定</button></div></div>' +
+    '<div class="box"><h2>開始新一輪</h2><p class="hint" style="margin:-4px 0 10px">例如下週又要訂飲料：目前的填答會改名成「封存_日期」工作表保留下來，換一張空白的開始收。</p><button type="button" class="danger" id="newRound">開始新一輪</button></div>';
+}
+
+function copy(t) {
+  var done = function () { toast('已複製'); };
+  var fb = function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('請手動複製'); } a.remove(); };
+  try { navigator.clipboard.writeText(t).then(done, fb); } catch (e) { fb(); }
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('submit', function (e) {
+  if (e.target.id !== 'loginForm') return;
+  e.preventDefault();
+  call('adminLogin', [$('pw').value], function (t) { token = t; store.set(t); load(); }, $('loginBtn'));
+});
+document.addEventListener('input', function (e) {
+  var lk = { lkColor: 'color', lkIcon: 'icon', lkSubmit: 'submitText', lkThanks: 'thanks' }[e.target.id];
+  if (lk && look) { look[lk] = e.target.value; if (lk === 'color') document.querySelectorAll('.sw button').forEach(function (x) { x.classList.remove('on'); }); return refreshPv(); }
+  var cre = e.target.closest('.cre');
+  if (cre && look) {
+    var c = look.critters[+cre.dataset.ci], ck = e.target.dataset.ck;
+    if (c && ck) { c[ck] = ck === 'lines' ? e.target.value.split('\n') : e.target.value; refreshPv(); }
+    return;
+  }
+  var box = e.target.closest('.qe'); if (!box) return;
+  var x = draftQ[+box.dataset.i], k = e.target.dataset.k; if (!k) return;
+  if (k === 'options') x.options = e.target.value.split('\n');
+  else if (k === 'required' || k === 'qty') x[k] = e.target.checked;
+  else if (k !== 'type') x[k] = e.target.value;
+  markDirty();
+});
+document.addEventListener('change', function (e) {
+  var box = e.target.closest('.qe'); if (!box || e.target.dataset.k !== 'type') return;
+  var x = draftQ[+box.dataset.i]; x.type = e.target.value;
+  if (CHOICE[x.type] && !(x.options || []).filter(String).length) x.options = ['選項一', '選項二'];
+  markDirty(); drawQs();
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) {
+    tab = b.dataset.tab; draw(); return;
+  }
+  if (b.id === 'logout') return logout();
+  if (b.id === 'reload') return call('getAdminData', [token], function (d) { var keep = dirty ? draftQ : null; setData(d); if (keep) { draftQ = keep; dirty = true; draw(); } toast('已更新'); }, b);
+  var qe = b.closest('.qe');
+  if (qe && b.dataset.mv) { var i = +qe.dataset.i, j = i + +b.dataset.mv; var t = draftQ[i]; draftQ[i] = draftQ[j]; draftQ[j] = t; markDirty(); return drawQs(); }
+  if (qe && b.hasAttribute('data-rm')) { draftQ.splice(+qe.dataset.i, 1); markDirty(); return drawQs(); }
+  if (b.id === 'addQ') { draftQ.push({ label: '', type: 'radio', options: ['選項一', '選項二'], required: false, hint: '', qty: false }); markDirty(); drawQs(); var all = document.querySelectorAll('.qe input[data-k="label"]'); all[all.length - 1].focus(); return; }
+  if (b.id === 'undoQ') { draftQ = clone(D.settings.questions); dirty = false; return draw(); }
+  if (b.id === 'saveQ') {
+    var qs = draftQ.map(function (x) { var y = clone(x); y.options = (y.options || []).map(function (o) { return o.trim(); }).filter(String); return y; });
+    return call('saveSettings', [token, { questions: qs }], function (d) { setData(d); toast('題目已儲存，填寫頁立即更新'); }, b);
+  }
+  if (b.dataset.tpl) {
+    var t2 = TPL[+b.dataset.tpl];
+    return confirmBox('套用「' + t2.name + '」範本？', '標題、說明和全部題目會換成範本內容。已收到的 ' + D.rows.length + ' 份填答不會刪除。', '套用', function () {
+      var qs2 = t2.questions.map(function (x) { return { label: x.label, type: x.type, options: x.options || [], required: !!x.required, hint: x.hint || '', qty: !!x.qty }; });
+      call('saveSettings', [token, { title: t2.title, desc: t2.desc, nameLabel: t2.nameLabel, allowEdit: t2.allowEdit, showSummary: t2.showSummary, questions: qs2 }], function (d) { tab = 'qs'; setData(d); toast('已套用範本，可以再修改題目'); });
+    });
+  }
+  if (b.dataset.dl) {
+    var d = new Date(), k = b.dataset.dl;
+    if (k === 'none') { $('sDl').value = ''; return; }
+    if (k === 'today17') d.setHours(17, 0, 0, 0);
+    if (k === 'tmr12') { d.setDate(d.getDate() + 1); d.setHours(12, 0, 0, 0); }
+    if (k === 'd3' || k === 'd7') { d.setDate(d.getDate() + (k === 'd3' ? 3 : 7)); d.setHours(23, 59, 0, 0); }
+    $('sDl').value = localStr(d); return;
+  }
+  if (b.dataset.color) { look.color = b.dataset.color; $('lkColor').value = b.dataset.color; document.querySelectorAll('.sw button').forEach(function (x) { x.classList.toggle('on', x === b); }); return refreshPv(); }
+  if (b.dataset.look) { look[b.dataset.look] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); return refreshPv(); }
+  if (b.dataset.cradd) {
+    if (look.critters.length >= 6) return toast('最多 6 個小角色');
+    var pre = b.dataset.cradd === 'new' ? { icon: '', name: '', lines: [] } : clone(CRITTER_PRESETS[+b.dataset.cradd]);
+    look.critters.push(pre); drawCrit();
+    var ins = document.querySelectorAll('.cre input[data-ck="icon"]'), last = ins[ins.length - 1];
+    if (last) { last.scrollIntoView({ block: 'nearest' }); if (!pre.icon) last.focus(); }
+    return;
+  }
+  if (b.dataset.crm) { look.critters.splice(+b.dataset.crm, 1); return drawCrit(); }
+  if (b.dataset.pvc) return pvSay(+b.dataset.pvc);
+  if (b.id === 'saveLook') {
+    var out = clone(look);
+    out.critters = out.critters.map(function (c) { return { icon: String(c.icon || '').trim(), name: String(c.name || '').trim(), lines: (c.lines || []).map(function (l) { return String(l).trim(); }).filter(String) }; });
+    if (out.critters.some(function (c) { return !c.icon; })) return toast('有小角色還沒填圖示，請填上或刪除');
+    return call('saveSettings', [token, out], function (d) { setData(d); tab = 'look'; draw(); toast('外觀已儲存，填寫頁立即套用'); }, b); }
+  if (b.id === 'saveSet') {
+    var patch = { title: $('sTitle').value, nameLabel: $('sName').value, desc: $('sDesc').value, deadline: $('sDl').value ? $('sDl').value + ':00+08:00' : '',
+      open: $('sOpen').checked, allowEdit: $('sEdit').checked, showSummary: $('sSum').checked };
+    if ($('sPw').value) patch.password = $('sPw').value;
+    return call('saveSettings', [token, patch], function (d) { setData(d); toast('設定已儲存'); }, b);
+  }
+  if (b.id === 'newRound') {
+    return confirmBox('開始新一輪？', '目前的 ' + D.rows.length + ' 份填答會移到新的「封存」工作表，填寫頁的統計會歸零。', '開始新一輪', function () {
+      call('newRound', [token], function (d) { setData(d); toast('已開始新一輪，舊資料已封存'); });
+    });
+  }
+  if (b.dataset.del) {
+    var row = +b.dataset.del, name = b.dataset.name;
+    return confirmBox('刪除這筆填答？', '「' + name + '」的這一筆資料會從試算表刪除，無法復原。', '刪除', function () {
+      call('deleteRow', [token, row, name], function (d) { setData(d); toast('已刪除'); });
+    });
+  }
+});
+window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+token = store.get();
+if (token) load(); else drawLogin();
+</script>
+</body>
+</html>
