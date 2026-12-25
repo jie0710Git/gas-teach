@@ -348,16 +348,26 @@ footer{font-size:14px;color:var(--soft);text-align:center}
 <div class="num">✦</div>
 <div class="body">
 <ol class="flow">
-<li>在 Apps Script 點開要改的檔案，Ctrl＋A 全選、Ctrl＋C 複製。</li>
-<li>打開 gemini.google.com，複製下面這段話貼上，把【】裡換成你想要的。</li>
-<li>在後面貼上剛剛複製的程式，送出。</li>
-<li>複製 Gemini 給的程式，回 Apps Script 整份貼上取代，Ctrl＋S，再「管理部署作業 → 新版本」。</li>
+<li>打開 gemini.google.com，複製下面這段話貼上，把【】裡換成你想要的，送出。</li>
+<li>Gemini 會說要改哪幾個檔案，請你貼上。到 Apps Script 點開那個檔案，Ctrl＋A、Ctrl＋C，貼給 Gemini 送出。要兩個就一次貼一個。</li>
+<li>貼完後，Gemini 會給你修改好的完整程式。</li>
+<li>只換它改過的檔案：點開同名的檔案，Ctrl＋A 後貼上取代。Ctrl＋S，再「管理部署作業 → 新版本」。</li>
 </ol>
-<div class="code say"><header>要貼給 Gemini 的話<button type="button" class="primary" data-copy="p-say">複製</button></header><pre id="p-say">請幫我修改下面這個 Google Apps Script 網頁程式。
+<div class="code say"><header>要貼給 Gemini 的話<button type="button" class="primary" data-copy="p-say">複製</button></header><pre id="p-say">請幫我修改一個 Google Apps Script 網頁程式。
 我想要：【例如：頁尾加上「承辦人：教務處 王老師 分機 123」】
-請只改我說的地方，其他功能保持不變，並給我修改後的完整程式碼，我會整份複製貼上。
-程式如下：</pre></div>
-<p class="hint">不知道要改哪個檔案？畫面的樣子在 index（萬用版後台是 admin），存資料的規則在 Code.gs。改壞了也不怕：回本頁重新複製原本的程式貼上就好。</p>
+
+我的程式有這幾個檔案：
+・Code.gs：在 Google 雲端執行，負責檢查答案、計算、存進試算表。
+・index：填寫的人看到的畫面（文字、版面、顏色、按鈕）。
+・admin：萬用版才有，是後台管理頁。
+
+程式很長，我會分開貼。請照下面做：
+1. 先不要寫程式。告訴我要改哪幾個檔案，再請我一次貼一個。
+2. 我全部貼完後，只改我說的地方，其他功能保持不變。
+3. 每個有改的檔案都給我完整程式碼，不要省略，也不要寫「其餘不變」。程式碼上方寫檔名，我會整份貼上取代。
+4. 如果在萬用版後台就能設定（例如題目、選項、價格、外觀、截止時間），請直接告訴我在後台哪裡改，不用改程式。
+5. 如果需要新增檔案或重新授權，也請告訴我。</pre></div>
+<p class="hint">不用自己判斷要改哪個檔案，Gemini 會告訴你要貼哪個。改壞了也不怕：回本頁重新複製原本的程式貼上就好。</p>
 <p class="pen"><b>萬用版的題目、選項、價格、顏色</b>直接在後台改就好，不需要 Gemini。</p>
 </div>
 </section>
@@ -375,6 +385,7 @@ footer{font-size:14px;color:var(--soft);text-align:center}
 <tr><td data-l="狀況">試算表沒看到「萬用調查表」選單</td><td data-l="怎麼辦">確認 Code.gs 已儲存，回試算表按 F5 重新整理。</td></tr>
 <tr><td data-l="狀況">後台說「還沒設定後台密碼」</td><td data-l="怎麼辦">回試算表，點選單「萬用調查表 → 設定後台密碼」。</td></tr>
 <tr><td data-l="狀況">送出後出現紅字錯誤</td><td data-l="怎麼辦">把紅字整段複製給 Gemini，問「這是什麼意思，要怎麼改」。</td></tr>
+<tr><td data-l="狀況">Gemini 說內容太長</td><td data-l="怎麼辦">一次只貼一個檔案。還是太長，就開新對話重新開始。</td></tr>
 <tr><td data-l="狀況">Gemini 給的程式被截斷</td><td data-l="怎麼辦">回覆「請繼續」，或「請給我完整程式，不要省略」。</td></tr>
 </tbody>
 </table></div>

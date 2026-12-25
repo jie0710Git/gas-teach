@@ -951,21 +951,31 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 <div class="head"><p class="eyebrow">收尾</p><h2>想加特別的功能？請 Gemini 幫忙</h2></div>
 <div class="cols r">
 <div style="display:flex;flex-direction:column;gap:20px">
-<div class="row"><p class="badge">1</p><p>在 Apps Script 打開要改的檔案，Ctrl＋A、Ctrl＋C</p></div>
-<div class="row"><p class="badge">2</p><p>到 Gemini 貼上右邊這段話，改掉【】裡的內容</p></div>
-<div class="row"><p class="badge">3</p><p>在這段話後面貼上程式，送出</p></div>
-<div class="row"><p class="badge">4</p><p>把 Gemini 給的程式整份貼回去，存檔，部署新版本</p></div>
+<div class="row"><p class="badge">1</p><p>到 Gemini 貼上右邊這段話，改掉【】裡的內容，送出</p></div>
+<div class="row"><p class="badge">2</p><p>Gemini 說要哪個檔案，就複製那個檔案貼給它，一次一個</p></div>
+<div class="row"><p class="badge">3</p><p>把 Gemini 給的完整程式，整份貼回同名的檔案</p></div>
+<div class="row"><p class="badge">4</p><p>存檔，部署新版本</p></div>
 </div>
-<div class="card hl" style="gap:12px">
-<div class="row" style="justify-content:space-between"><p class="tag">複製這段話</p><button type="button" class="copybtn" id="copyPrompt">複製</button></div><div id="samplePrompt" style="display:flex;flex-direction:column;gap:12px">
-<p style="font-size:28px">請幫我修改下面這個 Google Apps Script 網頁程式。</p>
-<p style="font-size:28px">我想要：【例如：頁尾加上「承辦人：教務處 王老師 分機 123」】</p>
-<p style="font-size:28px">請只改我說的地方，其他功能保持不變，並給我修改後的完整程式碼，我會整份複製貼上。</p>
-<p style="font-size:28px">程式如下：</p>
+<div class="card hl" style="gap:10px;padding:28px 32px">
+<div class="row" style="justify-content:space-between"><p class="tag">複製這段話</p><button type="button" class="copybtn" id="copyPrompt">複製</button></div><div id="samplePrompt" style="display:flex;flex-direction:column;gap:2px">
+<p style="font-size:20px;line-height:1.5">請幫我修改一個 Google Apps Script 網頁程式。</p>
+<p style="font-size:20px;line-height:1.5">我想要：【例如：頁尾加上「承辦人：教務處 王老師 分機 123」】</p>
+<p style="height:8px"></p>
+<p style="font-size:20px;line-height:1.5">我的程式有這幾個檔案：</p>
+<p style="font-size:20px;line-height:1.5;padding-left:1em;text-indent:-1em">・Code.gs：在 Google 雲端執行，負責檢查答案、計算、存進試算表。</p>
+<p style="font-size:20px;line-height:1.5;padding-left:1em;text-indent:-1em">・index：填寫的人看到的畫面（文字、版面、顏色、按鈕）。</p>
+<p style="font-size:20px;line-height:1.5;padding-left:1em;text-indent:-1em">・admin：萬用版才有，是後台管理頁。</p>
+<p style="height:8px"></p>
+<p style="font-size:20px;line-height:1.5">程式很長，我會分開貼。請照下面做：</p>
+<p style="font-size:20px;line-height:1.5;padding-left:1.4em;text-indent:-1.4em">1. 先不要寫程式。告訴我要改哪幾個檔案，再請我一次貼一個。</p>
+<p style="font-size:20px;line-height:1.5;padding-left:1.4em;text-indent:-1.4em">2. 我全部貼完後，只改我說的地方，其他功能保持不變。</p>
+<p style="font-size:20px;line-height:1.5;padding-left:1.4em;text-indent:-1.4em">3. 每個有改的檔案都給我完整程式碼，不要省略，也不要寫「其餘不變」。程式碼上方寫檔名，我會整份貼上取代。</p>
+<p style="font-size:20px;line-height:1.5;padding-left:1.4em;text-indent:-1.4em">4. 如果在萬用版後台就能設定（例如題目、選項、價格、外觀、截止時間），請直接告訴我在後台哪裡改，不用改程式。</p>
+<p style="font-size:20px;line-height:1.5;padding-left:1.4em;text-indent:-1.4em">5. 如果需要新增檔案或重新授權，也請告訴我。</p>
 </div></div>
 </div>
 <div class="links"><p class="go"><a target="_blank" rel="noopener" href="https://gemini.google.com/">打開 Gemini ↗</a></p><p class="go ghost"><a href='tutorial.html#gemini' rel='noopener' target='_blank'>教學網頁・完整說明 ↗</a></p></div>
-<aside>題目、外觀這些在設計工具或後台就能改，不需要 Gemini。只有想加特別功能時才用。關鍵是請 Gemini 給完整程式，我們整份貼回去，不要只貼一小段。改壞了也不怕，把教學網頁的原始程式重新貼上就恢復了。</aside>
+<aside>題目、外觀這些在設計工具或後台就能改，不需要 Gemini。只有想加特別功能時才用。重點是不用自己判斷要改哪個檔案：先把需求告訴 Gemini，它會說要哪幾個檔案，再一次貼一個給它，這樣就不會太長。改好的程式要整份貼回去，不要只貼一小段。改壞了也不怕，把教學網頁的原始程式重新貼上就恢復了。</aside>
 </section>
 
 
