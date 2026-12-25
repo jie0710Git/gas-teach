@@ -184,6 +184,20 @@ button.mk.hl{box-shadow:0 0 0 4px #13231A}
 #toast{position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#E5A93B;color:#13231A;font-weight:700;padding:10px 20px;border-radius:10px;z-index:9;font-size:15px}
 a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){section.on,.rise{animation:none}}
+
+/* 阿杰老師 */
+.ajie{position:absolute;display:flex;align-items:flex-end;gap:26px;pointer-events:none;z-index:2}
+.ajie.top{flex-direction:column;align-items:center;gap:20px}
+.ajie img{display:block;width:auto;transform-origin:50% 100%;animation:ajie-pop .55s cubic-bezier(.25,1.5,.45,1) .35s both}
+.ajie p{position:relative;background:#fff;color:#3B1466;border:4px solid #7A2FB5;border-radius:24px;padding:12px 26px;font-size:32px;font-weight:700;line-height:1.35;white-space:nowrap;animation:ajie-say .3s ease .75s both}
+.ajie.left p{align-self:center}
+.ajie p::after{content:"";position:absolute;width:20px;height:20px;background:#fff;border:solid #7A2FB5;border-width:0 4px 4px 0}
+.ajie.left p::after{right:-13px;top:50%;margin-top:-12px;transform:rotate(-45deg)}
+.ajie.top p::after{left:50%;margin-left:-12px;bottom:-13px;transform:rotate(45deg)}
+.ajie.top p{text-align:center}
+@keyframes ajie-pop{from{opacity:0;transform:translateY(60px) scale(.75)}}
+@keyframes ajie-say{from{opacity:0;transform:scale(.85)}}
+@media (prefers-reduced-motion:reduce){.ajie img,.ajie p{animation:none}}
 </style>
 </head>
 <body>
@@ -206,7 +220,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 </div>
 </div>
 <aside>開場。今天的目標很單純：每位老師離開教室時，手上都有一份自己做的線上調查表，資料會自動存進自己的 Google 試算表。前半段先花一點時間認識 GAS 是什麼、程式放在哪裡，後半段跟著步驟做兩個實例。右邊這個就是第一個實例做完的樣子。請先填上講師姓名和日期。</aside>
-</section>
+<div class="ajie top" style="right:14px;bottom:24px"><p>我是<br>阿杰老師！</p><img src="img/hi.webp" alt="阿杰老師" style="height:372px"></div></section>
 
 
 <section id="agenda" data-sec="開場" lang="zh-Hant">
@@ -257,7 +271,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 </div>
 <div class="tip"><span class="ico" aria-hidden="true">💡</span><p>記住這句話：<b>畫面在 index.html，處理在 Code.gs，資料在試算表。</b>改哪裡、出問題找哪裡，都靠這句。</p></div>
 <aside>這頁是整堂課最重要的觀念。用餐廳比喻：試算表是倉庫，Code.gs 是廚房裡的工作人員，index.html 是客人看到的菜單和櫃台。客人只看得到 index.html，看不到 Code.gs，也碰不到試算表，所以資料是安全的。</aside>
-</section>
+<div class="ajie left" style="right:120px;bottom:14px"><p>這句話最重要！</p><img src="img/tip.webp" alt="阿杰老師" style="height:252px"></div></section>
 
 
 <section id="gas-flow" data-sec="認識 GAS" lang="zh-Hant">
@@ -414,7 +428,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 </div>
 <div class="tip"><span class="ico" aria-hidden="true">⚠️</span><p>不要按「新增部署作業」來更新，那會產生一個<b>新網址</b>，之前發給同事的連結就看不到新內容。</p></div>
 <aside>這是第二常見的問題。大家改完程式重新整理網頁，發現沒變，就以為壞了。其實是要去管理部署作業，按鉛筆，版本選新版本。記得不要用新增部署作業，那樣網址會變。</aside>
-</section>
+<div class="ajie left" style="right:130px;bottom:16px"><p>更新時，記得選「新版本」！</p><img src="img/tip.webp" alt="阿杰老師" style="height:372px"></div></section>
 
 
 <section id="gas-words" data-sec="認識 GAS" lang="zh-Hant">
@@ -441,7 +455,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 <div class="qz" data-ans="2"><p class="qq">3. 新增 HTML 檔時，名稱要打什麼？</p><div class="qa"><button type="button">index.html</button><button type="button">Index</button><button type="button">index</button></div><p class="qe" hidden>只打 index，系統會自動加上 .html；大小寫要完全一樣。</p></div>
 </div>
 <aside>互動小測驗：請老師們舉手或喊答案，再點選答案揭曉。三題分別對應畫面在哪、怎麼更新、檔名怎麼取，是今天最容易出錯的三件事。</aside>
-</section>
+<div class="ajie top" style="right:150px;bottom:-30px"><p>想一想，<br>再點答案</p><img src="img/think.webp" alt="阿杰老師" style="height:620px"></div></section>
 
 <section id="b-intro" data-sec="實作一・基本版" class="green" lang="zh-Hant" style="justify-content:center">
 <p class="eyebrow">第二段・實作一</p>
@@ -449,7 +463,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 <p class="lead">8 個步驟，35 分鐘。程式由教學網頁自動產生，<br>大家只要「選、複製、貼上、部署」。</p>
 <div class="links"><p class="go ghost"><a href='tutorial.html#s1' rel='noopener' target='_blank'>打開教學網頁・設計工具 ↗</a></p></div>
 <aside>請大家現在打開教學網頁，連結也可以用 QR code 或群組發送。接下來每一步我做一次，大家跟著做一次，做完舉手，等大家都到了再進下一步。</aside>
-</section>
+<div class="ajie left" style="right:190px;bottom:-38px"><p>跟著我，<br>一步一步來！</p><img src="img/do.webp" alt="阿杰老師" style="height:800px"></div></section>
 
 
 <section id="b-goal" data-sec="實作一・基本版" lang="zh-Hant">
@@ -567,7 +581,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 </div>
 <div class="links"><p class="go"><a target="_blank" rel="noopener" href="https://sheets.new">開新試算表（sheets.new）↗</a></p></div>
 <aside>這一步大家切到 Google 雲端。試算表名稱和專案名稱取一樣的，以後比較好找。強調一定要從試算表的擴充功能進去，這樣程式和試算表才會綁在一起。</aside>
-</section>
+<div class="ajie left" style="right:120px;bottom:14px"><p>要從試算表裡打開喔！</p><img src="img/tip.webp" alt="阿杰老師" style="height:296px"></div></section>
 
 
 <section data-steps="1" id="b5" data-sec="實作一・基本版" lang="zh-Hant">
@@ -659,7 +673,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 </div>
 <div class="ok"><span class="ico" aria-hidden="true">✅</span><p>恭喜！到這裡，你已經做出第一份自己的線上調查表了。</p></div>
 <aside>請大家互相用對方的網址填一份，填完回自己的試算表看是不是多了別人的資料，這個體驗很有感。改題目的方法前面講過，這裡再強調一次：重貼兩份程式，然後管理部署作業選新版本。</aside>
-</section>
+<div class="ajie left" style="right:120px;bottom:12px"><p>第一份完成了！</p><img src="img/yay.webp" alt="阿杰老師" style="height:300px"></div></section>
 
 
 <section id="b-check" data-sec="實作一・基本版" lang="zh-Hant">
@@ -695,7 +709,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 <p class="lead">建一次，之後每次調查都不用動程式。<br>題目、價格、外觀、截止時間，全部在後台點選設定。</p>
 <div class="links"><p class="go ghost"><a href='demo/demo-general.html' rel='noopener' target='_blank'>先看填寫頁示範 ↗</a></p><p class="go ghost"><a href='demo/demo-general-admin.html' rel='noopener' target='_blank'>後台示範（密碼 demo）↗</a></p></div>
 <aside>基本版每次改題目都要重貼程式；萬用版多了一個管理後台，題目在後台改，存檔就生效。先打開示範給大家看前台和後台，再開始建置。</aside>
-</section>
+<div class="ajie top" style="right:150px;bottom:40px"><p>先看示範，<br>再動手做！</p><img src="img/point.webp" alt="阿杰老師" style="height:760px"></div></section>
 
 
 <section id="g-goal" data-sec="實作二・萬用版" lang="zh-Hant">
@@ -775,7 +789,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 </div>
 </div>
 <aside>這一步大家剛剛做過，應該很快。萬用版同一個網址分兩個入口：原本的網址是填寫頁，後面加上問號 page 等於 admin 就是後台。下一步設定密碼之後，試算表會直接把兩個網址秀出來。</aside>
-</section>
+<div class="ajie left" style="right:150px;bottom:16px"><p>部署你已經會了，<br>很厲害！</p><img src="img/clap.webp" alt="阿杰老師" style="height:450px"></div></section>
 
 
 <section data-steps="1" id="g4" data-sec="實作二・萬用版" lang="zh-Hant">
@@ -878,7 +892,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 </div>
 </div>
 <aside>這是老師們最喜歡的部分。動態背景有七種可以選，小角色最多六個，可以從動物選，也可以自己打字，例如「總務」、「校長」會變成圓形徽章。台詞自己寫，一行一句。改完一定要按儲存外觀。</aside>
-</section>
+<div class="ajie left" style="right:130px;bottom:14px"><p>挑你喜歡的就好！</p><img src="img/good.webp" alt="阿杰老師" style="height:344px"></div></section>
 
 
 <section id="g-collect" data-sec="實作二・萬用版" lang="zh-Hant">
@@ -914,7 +928,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 </div>
 </div>
 <aside>最後的練習，不用改任何程式，全部在後台完成，讓大家體會建一次就能一直用。提醒：套範本前先按開始新一輪，飲料的舊資料會封存，新的報名資料才不會和飲料混在一起。</aside>
-</section>
+<div class="ajie left" style="right:150px;bottom:-17px"><p>換你試試看！</p><img src="img/do.webp" alt="阿杰老師" style="height:330px"></div></section>
 
 
 <section id="faq" data-sec="收尾" lang="zh-Hant">
@@ -966,7 +980,7 @@ a:focus-visible,button:focus-visible,li:focus-visible{outline:4px solid #E5A93B;
 </div>
 <p class="s">講師：王朝杰　｜　有問題歡迎隨時詢問</p>
 <aside>收尾。請大家回去後，先把萬用版用在下一次真的要收的調查上，用一次就會了。教學網頁和示範的連結都在這頁，可以拍照或從群組取得。謝謝大家。</aside>
-</section>
+<div class="ajie top" style="right:40px;bottom:40px"><p>謝謝大家！</p><img src="img/thanks.webp" alt="阿杰老師" style="height:740px"></div></section>
 
 </div></div>
 <div id="prog"></div>
